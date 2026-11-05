@@ -2,8 +2,16 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 const MoleculeTable = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/csv')).MoleculeTable }))
 const ProteinViewer = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/pdb')).ProteinViewer }))
+import { loadPublicStructure, type StructureLoader } from '../src/csv/interactions.ts'
 import { en } from '../src/locale.ts'
 import './style.css'
+
+const localStructure: StructureLoader = async (accession, signal) => {
+  if (accession !== '9IRX' && accession !== '9IRW') return loadPublicStructure(accession, signal)
+  const response = await fetch(`/samples/${accession}.pdb`, { signal })
+  if (!response.ok) throw new Error('Local structure unavailable')
+  return response.text()
+}
 
 type Source = { name: string; text: string; kind: 'csv' | 'pdb' }
 function App() {
@@ -12,7 +20,9 @@ function App() {
   useEffect(() => {
     const path = window.location.pathname
     const sample = path === '/examples/molecules/atorvastatin' ? ['atorvastatin_analog_designs.csv', 'csv'] as const
-      : path === '/examples/protein' ? ['1ubq.pdb', 'pdb'] as const : undefined
+      : path === '/examples/protein' ? ['1ubq.pdb', 'pdb'] as const
+      : path === '/examples/protein/urat1' ? ['9IRX.pdb', 'pdb'] as const
+      : path === '/examples/interactions/urat1' ? ['urat1_ligand_interactions.csv', 'csv'] as const : undefined
     if (sample === undefined) return
     const controller = new AbortController()
     void fetch(`/samples/${sample[0]}`, { signal: controller.signal }).then(response => {
@@ -27,11 +37,13 @@ function App() {
     if (kind === undefined) { setError(true); return }
     void file.text().then(text => { setSource({ name: file.name, text, kind }); setError(false) }, () => setError(true))
   }
-  return <main><h1>Transo Bio Preview</h1><nav><a href="/examples">{en.examples}</a> <a href="/examples/molecules/atorvastatin">{en.molecules}</a> <a href="/examples/protein">{en.protein}</a></nav>
-    <label>{en.chooseFile}<input type="file" accept=".csv,.pdb" onChange={event => openFile(event.target.files?.[0])} /></label>
+  return <main><header><h1>Transo Bio Preview</h1><nav><a href="/examples">{en.examples}</a> <a href="/examples/molecules/atorvastatin">{en.molecules}</a> <a href="/examples/protein">{en.protein}</a> <a href="/examples/interactions/urat1">{en.interactions}</a> <a href="/examples/protein/urat1">URAT1 PDB</a></nav></header>
+    <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb" onChange={event => openFile(event.target.files?.[0])} /></label>
     {error && <p role="alert">{en.fileError}</p>}
-    {source !== undefined && <><a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>
-      <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} /> : <ProteinViewer text={source.text} fileName={source.name} labels={en} />}</Suspense></>}
+    {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>}
+    </div>
+    {source !== undefined && <>
+      <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} loadStructure={window.location.pathname === '/examples/interactions/urat1' ? localStructure : undefined} /> : <ProteinViewer text={source.text} fileName={source.name} labels={en} />}</Suspense></>}
   </main>
 }
 const root = document.getElementById('root')

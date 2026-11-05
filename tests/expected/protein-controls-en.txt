@@ -1,1 +1,1 @@
-one.pdb · Atoms: 1CartoonStickSphereReset view
+one.pdb · Atoms: 1Chains: ACartoonStickSphereNo non-water ligand found.Nearby residues (5 Å)SurfaceSpinFocus ligandReset viewSave PNGDrag to rotate · Scroll to zoom · Right-drag to pan

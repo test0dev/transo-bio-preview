@@ -5,16 +5,14 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
 import type { DocumentPreviewProps } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { lazy, Suspense } from 'react'
-import { hasSmilesColumn } from '../csv/parse.ts'
+import { hasSmilesColumn, parseCsv } from '../csv/parse.ts'
+import { interactionStructures } from '../csv/interactions.ts'
 import { en, zh, type BioExplorerLabels } from '../locale.ts'
 
 const molecule = '@transo/transo-bio-preview/molecule'
 const protein = '@transo/transo-bio-preview/protein'
 const namespace = 'transoBioExplorer'
-const dictionaries = {
-  en: { ...en, moleculeTitle: 'Molecules', proteinTitle: 'Protein structure' },
-  zh: { ...zh, moleculeTitle: '分子', proteinTitle: '蛋白质结构' },
-}
+const dictionaries = { en, zh }
 type Key = keyof typeof dictionaries.en
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
@@ -43,7 +41,10 @@ export const inject = ['slots', 'locale', 'documentPreviews']
 export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(namespace, { ...dictionaries, ja: dictionaries.en, es: dictionaries.en, fr: dictionaries.en, de: dictionaries.en, ru: dictionaries.en, pt: dictionaries.en }))
   const t = ctx.locale.bind(namespace)
-  ctx.effect(() => ctx.documentPreviews.register({ id: molecule, extensions: ['csv'], title: () => t('moleculeTitle'), loading: 'bytes-complete', matchesContent: data => hasSmilesColumn(new TextDecoder().decode(data)) }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: molecule, extensions: ['csv'], title: () => t('moleculeTitle'), loading: 'bytes-complete', matchesContent: data => {
+    const text = new TextDecoder().decode(data)
+    return hasSmilesColumn(text) || interactionStructures(parseCsv(text)).length > 0
+  } }))
   ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete' }))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: molecule, locale: namespace }, MoleculeBody)))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: protein, locale: namespace }, ProteinBody)))

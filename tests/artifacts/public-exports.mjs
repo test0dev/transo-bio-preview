@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MoleculeTable, parseCsv, hasSmilesColumn, en as csvLabels, zh as csvZh } from '@transo/transo-bio-preview/csv'
-import { ProteinViewer, pdbInfo, en as pdbLabels, zh as pdbZh } from '@transo/transo-bio-preview/pdb'
+import { MoleculeTable, parseCsv, hasSmilesColumn, interactionStructures, en as csvLabels, zh as csvZh } from '@transo/transo-bio-preview/csv'
+import { ProteinViewer, pdbInfo, pdbDetails, en as pdbLabels, zh as pdbZh } from '@transo/transo-bio-preview/pdb'
 
 const csv = await readFile(new URL('../../examples/public/samples/atorvastatin_analog_designs.csv', import.meta.url), 'utf8')
 const pdb = await readFile(new URL('../../examples/public/samples/1ubq.pdb', import.meta.url), 'utf8')
@@ -15,6 +15,13 @@ assert.equal(parsed.headers.length, 17)
 assert.equal(hasSmilesColumn(csv), true)
 assert.equal(hasSmilesColumn('name,value\nordinary,1'), false)
 assert.deepEqual(pdbInfo(pdb), { atoms: 660, protein: true })
+
+const interactions = interactionStructures(parseCsv(await readFile(new URL('../../examples/public/samples/urat1_ligand_interactions.csv', import.meta.url), 'utf8')))
+assert.deepEqual(interactions.map(group => [group.accession, group.rows.length]), [['9IRX', 19], ['9IRW', 19]])
+const urat1 = await readFile(new URL('../../examples/public/samples/9IRX.pdb', import.meta.url), 'utf8')
+assert.equal(pdbDetails(urat1).ligands[0].resn, 'R75')
+const csvCode = await readFile(new URL('../../lib/csv.js', import.meta.url), 'utf8')
+assert.match(csvCode, /import\(['"]\.\/pdb\.js['"]\)/u, 'Interaction graphics use the independently loadable PDB module')
 
 // Hook rendering fails if either public module embeds a second React instance.
 const molecule = renderToStaticMarkup(createElement(MoleculeTable, { text: 'SMILES,name\n,empty', fileName: 'example.csv', labels: csvLabels }))

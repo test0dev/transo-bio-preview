@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ProteinViewer } from '../src/protein/ProteinViewer.tsx'
 import { en, zh } from '../src/locale.ts'
 
-afterEach(cleanup)
+vi.mock('../src/protein/frame.ts', () => ({ proteinFrameDocument: () => '<html></html>' }))
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 describe('protein viewer', () => {
   it.each([{ locale: 'en', labels: en }, { locale: 'zh', labels: zh }])('shows controls and rejects invalid PDB in $locale', async ({ locale, labels }) => {
     const atom = 'ATOM      1  CA  MET A   1      11.104  13.207   9.012  1.00 10.00           C\n'
@@ -19,4 +20,37 @@ describe('protein viewer', () => {
     expect(view.container.querySelector('iframe')).toBeNull()
     await expect(`${view.container.textContent}\n`).toMatchFileSnapshot(`./expected/protein-invalid-${locale}.txt`)
   })
+})
+
+it('downloads authenticated PNG and never replays old actions when a file changes', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const token = '11111111-1111-1111-1111-111111111111'
+  const uuid = vi.spyOn(crypto, 'randomUUID').mockReturnValue(token)
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { expect(this.isConnected).toBe(true) })
+  const atom = 'HETATM    1  C   LIG A   1      11.104  13.207   9.012  1.00 10.00           C\n'
+  const view = render(<ProteinViewer text={atom} fileName="first.pdb" labels={en} />)
+  const connect = async () => {
+    await waitFor(() => expect(view.container.querySelector('iframe')?.srcdoc).toBe('<html></html>'))
+    const frame = view.container.querySelector('iframe')
+    if (frame?.contentWindow === null || frame?.contentWindow === undefined) throw new Error('No frame')
+    const post = vi.spyOn(frame.contentWindow, 'postMessage')
+    for (const type of ['ready', 'loaded']) await act(async () => { window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { token, type } })) })
+    return { frame, post }
+  }
+  const old = await connect()
+  fireEvent.click(screen.getByRole('button', { name: en.savePng }))
+  fireEvent.click(screen.getByRole('button', { name: en.focusLigand }))
+  fireEvent.click(screen.getByRole('button', { name: en.reset }))
+  expect(old.post.mock.calls.map(call => call[0].type)).toEqual(expect.arrayContaining(['png', 'focus', 'reset']))
+  await act(async () => { window.dispatchEvent(new MessageEvent('message', { source: old.frame.contentWindow, data: { token, type: 'png', uri: 'data:image/png;base64,cG5n' } })) })
+  expect(click).toHaveBeenCalledTimes(1)
+  expect(click.mock.contexts[0]).toHaveProperty('download', 'first.png')
+  expect(click.mock.contexts[0]).toHaveProperty('isConnected', false)
+  view.rerender(<ProteinViewer text={atom.replace('11.104', '12.104')} fileName="second.pdb" labels={en} />)
+  const next = await connect()
+  expect(next.frame).not.toBe(old.frame)
+  expect(next.post.mock.calls.map(call => call[0].type)).toEqual(['load', 'options'])
+  expect(screen.getByRole('checkbox', { name: en.spin })).toHaveProperty('checked', false)
+  click.mockRestore()
+  uuid.mockRestore()
 })

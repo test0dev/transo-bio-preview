@@ -37,6 +37,19 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
     { name: 'MoleculeTable', source: 'molecule/MoleculeTable' },
     { name: 'ProteinViewer', source: 'protein/ProteinViewer' },
   ]
+  const proteinImport = /import\(['"]\.\.\/protein\/ProteinViewer\.(?:tsx|js)['"]\)/gu
+  const interactionImport = (standalone: boolean): NonNullable<UserConfig['plugins']>[number] => ({
+    name: 'transo-bio-interaction-protein-import',
+    resolveId(source) {
+      return source === '#transo-bio-preview-pdb' ? { id: './pdb.js', external: true } : null
+    },
+    transform(code, id) {
+      if (!/[\\/]csv[\\/]InteractionViewer\.(?:tsx|js)$/u.test(id)) return null
+      const transformed = new Rolldown.RolldownMagicString(code)
+      for (const match of code.matchAll(proteinImport)) transformed.overwrite(match.index, match.index + match[0].length, standalone ? "import('#transo-bio-preview-pdb')" : "require.async('./client.ProteinViewer.js')")
+      return transformed.hasChanged() ? { code: transformed.toString(), map: transformed.generateMap({ hires: true }).toString() } : null
+    },
+  })
   const standaloneViewers: NonNullable<UserConfig['plugins']> = [{
     name: 'transo-bio-viewer-imports',
     transform(code, id) {
@@ -52,7 +65,7 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
     },
   }]
   // Each lazy viewer is self-contained: synchronous cross-chunk requires are not module-table entries.
-  const primary = { ...config, plugins: [standaloneViewers, assets, config.plugins] }
+  const primary = { ...config, plugins: [standaloneViewers, interactionImport(false), assets, config.plugins] }
   const emitted = options.env?.DSH_BUILD_FACE === 'client'
   const standalonePlugins = config.plugins?.filter(plugin => !plugin || typeof plugin !== 'object' || !('name' in plugin) || plugin.name !== 'dsh-client-async-chunk-require')
   const publicModules = ['csv', 'pdb'].map(module => ({
@@ -60,7 +73,7 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
     name: `@transo/transo-bio-preview/${module}`,
     entry: { [module]: `${emitted ? 'lib/types' : 'src'}/${module}/index.${emitted ? 'js' : 'ts'}` },
     format: 'esm' as const,
-    plugins: [assets, standalonePlugins],
+    plugins: [interactionImport(true), assets, standalonePlugins],
     outputOptions: {
       ...config.outputOptions,
       codeSplitting: false,
@@ -74,7 +87,7 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
     ...config,
     name: `${config.name}/${viewer.name}`,
     entry: { [viewer.name]: `${emitted ? 'lib/types' : 'src'}/${viewer.source}.${emitted ? 'js' : 'tsx'}` },
-    plugins: [assets, standalonePlugins],
+    plugins: [interactionImport(false), assets, standalonePlugins],
     outputOptions: {
       ...config.outputOptions,
       codeSplitting: false,

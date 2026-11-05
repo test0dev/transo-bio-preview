@@ -9,7 +9,7 @@ import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import { tearDownEntryFiber } from '@deepseek-ai/dsh-client-modules/client'
 import { SessionId } from '@deepseek-ai/dsh-session/types'
 import { act, fireEvent } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,6 +29,7 @@ let runtime: SlotTestRuntime | undefined
 let scratch: string | undefined
 
 afterEach(async () => {
+  vi.unstubAllGlobals()
   await runtime?.dispose()
   runtime = undefined
   if (scratch !== undefined) await rm(scratch, { recursive: true, force: true })
@@ -99,6 +100,23 @@ describe('Bio Explorer Loader composition', () => {
     expect(body.view.getByRole('heading', { name: 'ATV-01' })).toBeDefined()
     body.update(h.owner('invalid PDB', 'invalid.pdb'), { entryKey: PROTEIN, session: h.session, hookContext })
     expect(await body.view.findByRole('status')).toHaveProperty('textContent', 'No valid atoms found.')
+  })
+
+  it('routes recognized interaction CSV through Loader, fetches only public coordinates, and retains original records', async () => {
+    const h = await boot()
+    const text = await readFile(join(import.meta.dirname, '../../examples/public/samples/urat1_ligand_interactions.csv'), 'utf8')
+    const pdb = await readFile(join(import.meta.dirname, '../../examples/public/samples/9IRX.pdb'), 'utf8')
+    const fetcher = vi.fn().mockResolvedValue({ ok: true, text: async () => pdb })
+    vi.stubGlobal('fetch', fetcher)
+    expect(h.previews.candidates('urat1_ligand_interactions.csv', new TextEncoder().encode(text)).map(item => item.id)).toEqual([MOLECULE, EXCEL])
+    expect(h.previews.candidates('unrelated.csv', new TextEncoder().encode('structure,name\n9IRX,unrelated')).map(item => item.id)).toEqual([EXCEL])
+    const hookContext = () => { throw new Error('Interaction preview does not read tab info') }
+    const body = h.rt.renderSlot(SLOT, h.owner(text, 'urat1_ligand_interactions.csv'), { entryKey: MOLECULE, session: h.session, hookContext })
+    expect(await body.view.findByText('CAT...CA')).toBeDefined()
+    expect(await body.view.findByRole('button', { name: 'Focus ligand' })).toBeDefined()
+    expect(body.view.getByRole('combobox', { name: 'Ligand' }).textContent).toContain('R75')
+    expect(body.view.getByRole('button', { name: 'Save PNG' })).toBeDefined()
+    expect(fetcher).toHaveBeenCalledWith('https://files.rcsb.org/download/9IRX.pdb', expect.objectContaining({ credentials: 'omit' }))
   })
 
   it('removes both preview candidates, keyed bodies and dictionaries on fiber unload and reloads once', async () => {

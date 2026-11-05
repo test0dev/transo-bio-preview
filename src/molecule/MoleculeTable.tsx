@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BioExplorerLabels } from '../locale.ts'
 import { parseCsv } from '../csv/parse.ts'
+import { interactionStructures, type StructureLoader } from '../csv/interactions.ts'
+import { InteractionViewer } from '../csv/InteractionViewer.tsx'
 import { MoleculeRenderer } from './draw.ts'
 import styles from '../Viewer.module.css'
 
@@ -26,11 +28,12 @@ function Molecule({ smiles, labels, renderer }: { smiles: string; labels: BioExp
 
 /**
  * Display CSV molecules and their original fields.
- * @param props - Complete CSV contents, original filename and localized labels.
- * @returns A 50-row table with independently selected structure columns, a single-column grid, or a parsing notice.
+ * @param props - Complete CSV contents, original filename and labels; optional loadStructure replaces public RCSB downloads for interaction CSVs.
+ * @returns An interaction model and original records, a 50-row molecule table/grid, or a parsing notice.
  */
-export function MoleculeTable({ text, fileName, labels }: { text: string; fileName: string; labels: BioExplorerLabels }) {
+export function MoleculeTable({ text, fileName, labels, loadStructure }: { text: string; fileName: string; labels: BioExplorerLabels; loadStructure?: StructureLoader | undefined }) {
   const parsed = useMemo(() => parseCsv(text), [text])
+  const interactions = useMemo(() => interactionStructures(parsed), [parsed])
   const renderer = useMemo(() => new MoleculeRenderer(), [])
   const [grid, setGrid] = useState(false)
   const [header, setHeader] = useState(true)
@@ -59,6 +62,7 @@ export function MoleculeTable({ text, fileName, labels }: { text: string; fileNa
   }, [])
   useEffect(() => { setColumns(undefined); setColumn(undefined); setGrid(false); setPage(0); setAttributes([]); setHeader(true) }, [text, fileName])
   if (parsed.kind !== 'ok') return <p role="status">{labels[parsed.kind === 'too-large' ? 'tooLarge' : parsed.kind]}</p>
+  if (interactions.length > 0) return <InteractionViewer key={fileName + text} headers={parsed.headers} rows={parsed.rows} groups={interactions} fileName={fileName} labels={labels} loadStructure={loadStructure} />
   const selectedColumns = columns ?? parsed.smilesColumns
   const selected = column ?? selectedColumns[0] ?? 0
   const showGrid = grid && selectedColumns.length > 0
