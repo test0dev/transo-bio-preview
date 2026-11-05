@@ -22,13 +22,13 @@ describe('protein viewer', () => {
   })
 })
 
-it('downloads authenticated PNG and never replays old actions when a file changes', async () => {
+it('updates the background in place, downloads authenticated PNG and clears actions on file change', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   const token = '11111111-1111-1111-1111-111111111111'
   const uuid = vi.spyOn(crypto, 'randomUUID').mockReturnValue(token)
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { expect(this.isConnected).toBe(true) })
   const atom = 'HETATM    1  C   LIG A   1      11.104  13.207   9.012  1.00 10.00           C\n'
-  const view = render(<ProteinViewer text={atom} fileName="first.pdb" labels={en} />)
+  const view = render(<ProteinViewer text={atom} fileName="first.pdb" labels={en} bgColor="#eef4ff" />)
   const connect = async () => {
     await waitFor(() => expect(view.container.querySelector('iframe')?.srcdoc).toBe('<html></html>'))
     const frame = view.container.querySelector('iframe')
@@ -38,6 +38,16 @@ it('downloads authenticated PNG and never replays old actions when a file change
     return { frame, post }
   }
   const old = await connect()
+  expect(old.post).toHaveBeenNthCalledWith(1, expect.objectContaining({
+    type: 'load', options: expect.objectContaining({ bgColor: '#eef4ff' }),
+  }), '*')
+  fireEvent.click(screen.getByRole('button', { name: en.sphere }))
+  old.post.mockClear()
+  view.rerender(<ProteinViewer text={atom} fileName="first.pdb" labels={en} bgColor="ivory" />)
+  expect(view.container.querySelector('iframe')).toBe(old.frame)
+  expect(old.post).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    type: 'options', options: expect.objectContaining({ style: 'sphere', bgColor: 'ivory' }),
+  }), '*')
   fireEvent.click(screen.getByRole('button', { name: en.savePng }))
   fireEvent.click(screen.getByRole('button', { name: en.focusLigand }))
   fireEvent.click(screen.getByRole('button', { name: en.reset }))

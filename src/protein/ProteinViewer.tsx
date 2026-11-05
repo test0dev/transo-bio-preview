@@ -3,9 +3,9 @@ import type { BioExplorerLabels } from '../locale.ts'
 import { pdbInfo, pdbDetails, type PocketResidue } from './info.ts'
 import styles from '../Viewer.module.css'
 
-interface ProteinProps { text: string; fileName: string; labels: BioExplorerLabels; pocketResidues?: PocketResidue[] | undefined }
+interface ProteinProps { text: string; fileName: string; labels: BioExplorerLabels; pocketResidues?: PocketResidue[] | undefined; bgColor?: string | undefined }
 type Style = 'cartoon' | 'stick' | 'sphere'
-interface Options { style: Style; ligand: PocketResidue | undefined; highlight: boolean; pocket: boolean; surface: boolean; spin: boolean; residues: PocketResidue[] | undefined }
+interface Options { style: Style; ligand: PocketResidue | undefined; highlight: boolean; pocket: boolean; surface: boolean; spin: boolean; residues: PocketResidue[] | undefined; bgColor: string | undefined }
 function ProteinFrame({ text, options, labels, reset, focus, capture, fileName }: { text: string; options: Options; labels: BioExplorerLabels; reset: number; focus: number; capture: number; fileName: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const token = useMemo(() => crypto.randomUUID(), [])
@@ -68,14 +68,14 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName }
 
 /**
  * Display a PDB structure using an isolated local graphics runtime.
- * @param props - Complete PDB, filename and labels; pocketResidues selects exact CSV residues when supplied, otherwise pocket displays geometric neighbors within 5 Å.
+ * @param props - Complete PDB, filename and labels. `pocketResidues` selects exact CSV residues when supplied. Otherwise pocket displays geometric neighbors within 5 Å. `bgColor` accepts a 3Dmol color string, defaults to `#f8f8f8`, and updates the canvas and PNG background without resetting the view.
  * @returns Structure metadata, ligand choices and canvas controls, or a localized invalid-file notice. The largest non-water HETATM residue is initially selected; chemical identity remains user-selectable.
  */
 export function ProteinViewer(props: ProteinProps) {
   return <ProteinModel key={props.fileName + props.text} {...props} />
 }
 
-function ProteinModel({ text, fileName, labels, pocketResidues }: ProteinProps) {
+function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: ProteinProps) {
   const info = useMemo(() => pdbInfo(text), [text])
   const details = useMemo(() => pdbDetails(text), [text])
   const [selected, setSelected] = useState<Style>()
@@ -89,7 +89,7 @@ function ProteinModel({ text, fileName, labels, pocketResidues }: ProteinProps) 
   const [capture, setCapture] = useState(0)
   const style = selected ?? (info.protein ? 'cartoon' : 'stick')
   const ligand = details.ligands[ligandIndex]
-  const options = useMemo(() => ({ style, ligand, highlight, pocket, surface, spin, residues: pocketResidues }), [style, ligand, highlight, pocket, surface, spin, pocketResidues])
+  const options = useMemo(() => ({ style, ligand, highlight, pocket, surface, spin, residues: pocketResidues, bgColor }), [style, ligand, highlight, pocket, surface, spin, pocketResidues, bgColor])
   if (info.atoms === 0) return <p role="status">{labels.invalidProtein}</p>
   return <section className={`${styles.viewer} ${styles.proteinViewer}`}>
     <div className={styles.proteinMetadata}><p>{fileName} · {labels.atoms}: {info.atoms}</p><span>{labels.chains}: {details.chains.map(chain => chain || labels.blankChain).join(', ')}</span></div>
