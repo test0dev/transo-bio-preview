@@ -1,10 +1,10 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write packages/biotech/transo-bio-explorer/README.md
+#   pnpm run verify-translation-pairing --write packages/biotech/transo-bio-preview/README.md
 /transo-bio-preview:
-  en: 1e33e5279fc56223
-  zh: e0fddad5998ae47c
+  en: eebfe80286aaef73
+  zh: a83e8ba05c8f6b50
 /transo-bio-preview/summary:
   en: 4f348377b62e08eb
   zh: 62ed34abd3ff3ad7
@@ -12,8 +12,8 @@
   en: cc342e0a71281200
   zh: 1797edfb2014fb79
 /transo-bio-preview/file-previews:
-  en: b476687fb5e98645
-  zh: cd4f5e328e96eb21
+  en: aff134b7332c966c
+  zh: 669065c23ee8284a
 /transo-bio-preview/model-experience:
   en: 215e7ba838619b7b
   zh: 215e7ba838619b7b
