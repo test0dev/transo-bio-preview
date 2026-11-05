@@ -1,0 +1,14 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #243136;
+  background: #f7faf9;
+  --dsw-alias-label-primary: #243136;
+  --dsw-alias-label-tertiary: #55666d;
+  --dsw-alias-bg-layer-2: #fff;
+  --dsw-alias-bg-document-selection: #dcefea;
+  --dsw-alias-border-l2: #b8c7c2;
+}
+body { margin: 0; }
+main { padding: 24px; max-width: 1440px; margin: auto; }
+nav { margin-block: 16px; }
+nav a, main > label, main > a { margin-right: 12px; }

@@ -1,0 +1,1 @@
+test.csv · 3TableGridStructure columnIDSMILEScanonical_smilesweightFirst row is headerGrid attributesIDSMILEScanonical_smilesweightATV-01weight: 12.00ATV-02weight: 9ATV-03Empty structureweight: 0PreviousPage 1Next

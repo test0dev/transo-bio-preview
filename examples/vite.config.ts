@@ -1,0 +1,34 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
+import { transform } from 'esbuild'
+const modulePath = (path: string): string => fileURLToPath(new URL(`./node_modules/${path}`, import.meta.url))
+const packageRoot = fileURLToPath(new URL('..', import.meta.url))
+export default defineConfig({
+  root: packageRoot,
+  esbuild: false,
+  // Shared source and tests are outside the examples npm project.
+  server: { fs: { allow: [packageRoot] } },
+  plugins: [{
+    name: 'standalone-typescript', enforce: 'pre',
+    async transform(code, id) {
+      const file = id.split('?')[0] ?? id
+      if (file.includes('/node_modules/') || !/\.[cm]?tsx?$/u.test(file)) return null
+      const output = await transform(code, { loader: file.endsWith('tsx') ? 'tsx' : 'ts', jsx: 'automatic', sourcemap: true, sourcefile: file })
+      return { code: output.code, map: output.map }
+    },
+  }],
+  optimizeDeps: { exclude: ['3dmol', '3dmol/build/3Dmol-min.js?raw'] },
+  publicDir: 'examples/public', assetsInclude: ['**/*.wasm'],
+  resolve: { alias: [
+    { find: '@transo/transo-bio-preview/csv', replacement: fileURLToPath(new URL('../src/csv/index.ts', import.meta.url)) },
+    { find: '@transo/transo-bio-preview/pdb', replacement: fileURLToPath(new URL('../src/pdb/index.ts', import.meta.url)) },
+    { find: /^@rdkit\/rdkit\/RDKit_minimal\.wasm(?=\?|$)/u, replacement: modulePath('@rdkit/rdkit/dist/RDKit_minimal.wasm') },
+    { find: /^@rdkit\/rdkit$/u, replacement: modulePath('@rdkit/rdkit/dist/RDKit_minimal.js') },
+    { find: /^3dmol\/build\/3Dmol-min\.js(?=\?|$)/u, replacement: modulePath('3dmol/build/3Dmol-min.js') },
+    { find: 'papaparse', replacement: modulePath('papaparse/papaparse.js') },
+    { find: '@testing-library/react', replacement: modulePath('@testing-library/react') },
+    { find: 'react-dom', replacement: modulePath('react-dom') },
+    { find: 'react', replacement: modulePath('react') },
+  ] },
+  test: { include: ['tests/**/*.spec.{ts,tsx}'], exclude: ['tests/dsh/**'] },
+})

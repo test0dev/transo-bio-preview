@@ -1,0 +1,22 @@
+ID,Region,SMILES,MW,cLogP,TPSA,HBD,HBA,RotB,Rings,HeavyAtoms,QED,SA,Tanimoto_to_ref,Scaffold_kept,LipinskiViolations,Rationale
+Atorvastatin(ref),reference,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,558.7,6.31,111.8,4,5,12,4,41,0.163,3.31,,,2,上市药物参考分子
+ATV-01,A: N-aryl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(Cl)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,575.1,6.83,111.8,4,5,12,4,41,0.148,3.3,0.83,True,2,F->Cl 卤素等排：更大体积与极化率，增强疏水口袋填充；阻断对位氧化脱卤代谢
+ATV-02,A: N-aryl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(C(F)(F)F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,608.7,7.19,111.8,4,5,12,4,44,0.136,3.44,0.813,True,2,对位CF3强吸电子基：阻断芳环对位羟化代谢，可能增强疏水相互作用
+ATV-03,A: N-aryl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)c(F)c2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,576.6,6.45,111.8,4,5,12,4,42,0.155,3.4,0.766,True,2,"3,4-二氟：多氟化阻断芳环代谢氧化，代谢稳定性策略（cf. 匹伐他汀芳氟模式）"
+ATV-04,A: N-aryl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cn2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,559.6,5.71,124.7,4,6,12,4,41,0.176,3.48,0.714,False,2,5-氟-2-吡啶基：芳环C->N生物电子等排，降低cLogP、引入氢键受体
+ATV-05,B: C-phenyl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccc(F)cc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,576.6,6.45,111.8,4,5,12,4,42,0.155,3.36,0.928,True,2,苯基对位F：参考母核N-芳基的氟代模式，阻断对位羟化、微调疏水性
+ATV-06,B: C-phenyl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccc(Cl)cc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,593.1,6.97,111.8,4,5,12,4,42,0.142,3.36,0.865,True,2,对位Cl：增大疏水端体积，探索疏水口袋容量（Roth等SAR显示疏水端长度~5.9 Å最优）
+ATV-07,B: C-phenyl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccc(C(F)(F)F)cc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,626.6,7.33,111.8,4,5,12,4,45,0.123,3.5,0.837,True,2,对位CF3：强吸电子+疏水，3D-QSAR显示芳环吸电子取代与活性正相关
+ATV-08,B: C-phenyl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2cccnc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,559.6,5.71,124.7,4,6,12,4,41,0.176,3.42,0.8,False,2,3-吡啶基：降低亲脂性并引入HBA，探索极性扩展以改善溶解度
+ATV-09,B: C-phenyl,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccc3ccccc3c2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,608.7,7.47,111.8,4,5,12,5,45,0.117,3.44,0.765,False,2,2-萘基：扩大疏水端平面（匹伐他汀喹啉环策略），增强疏水相互作用
+ATV-10,C: ring-iPr,O=C(O)C[C@H](O)C[C@H](O)CCn1c(-c2ccc(F)cc2)c(-c2ccccc2)c(C(=O)Nc2ccccc2)c1C1CC1,556.6,6.07,111.8,4,5,12,5,41,0.169,3.37,0.684,False,2,异丙基->环丙基：匹伐他汀环丙基 motif，锁定构象、降低脂溶性
+ATV-11,C: ring-iPr,O=C(O)C[C@H](O)C[C@H](O)CCn1c(-c2ccc(F)cc2)c(-c2ccccc2)c(C(=O)Nc2ccccc2)c1C1CCC1,570.7,6.46,111.8,4,5,12,5,42,0.156,3.41,0.684,False,2,环丁基：环烷基等排体，构象限制同时保持疏水体积
+ATV-12,C: ring-iPr,O=C(O)C[C@H](O)C[C@H](O)CCn1c(-c2ccc(F)cc2)c(-c2ccccc2)c(C(=O)Nc2ccccc2)c1C1CCCC1,584.7,6.85,111.8,4,5,12,5,43,0.146,3.44,0.663,False,2,环戊基：最大环烷基等排，探索疏水口袋上限
+ATV-13,C: ring-iPr,CC(C)(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,572.7,6.49,111.8,4,5,11,4,42,0.164,3.44,0.716,True,2,叔丁基：疏水体积增大且无alpha-H，阻断该位点的氧化代谢
+ATV-14,D: anilide,CC(C)c1c(C(=O)Nc2ccc(F)cc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,576.6,6.45,111.8,4,5,12,4,42,0.155,3.36,0.918,True,2,酰胺苯基对位F：阻断酰胺芳环对位羟化，代谢稳定化策略（与N-芳基氟代模式一致）
+ATV-15,D: anilide,CC(C)c1c(C(=O)Nc2cccnc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)O,559.6,5.71,124.7,4,6,12,4,41,0.176,3.43,0.8,False,2,酰胺苯基->3-吡啶基：降低cLogP、引入HBA，改善溶解度
+ATV-16,D: anilide,CC(C)NC(=O)c1c(-c2ccccc2)c(-c2ccc(F)cc2)n(CC[C@@H](O)C[C@@H](O)CC(=O)O)c1C(C)C,524.6,5.2,111.8,4,5,12,3,38,0.26,3.38,0.795,False,2,苯酰胺->异丙基酰胺：疏水芳酰胺替换为烷基酰胺，降低分子量与芳基代谢负担
+ATV-17,E: acid,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)Cc1c[nH]nn1,581.7,6.2,116.1,4,6,12,5,43,0.14,3.72,0.716,False,2,羧酸->四氮唑生物电子等排：酸性更强（pKa~4.5-5），探索羧酸负离子等排
+ATV-18,E: acid,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H](O)C[C@@H](O)CC(=O)NS(C)(=O)=O,635.8,5.3,137.7,4,7,13,4,45,0.157,3.54,0.8,True,2,羧酸->酰基磺酰胺等排：pKa可调的酸性等排体，常改善蛋白结合与选择性
+ATV-19,E: lactone,CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CC[C@@H]1C[C@@H](O)CC(=O)O1,540.6,6.79,80.6,2,5,8,5,40,0.241,3.35,0.565,False,2,闭环内酯（阿托伐他汀内酯）：前药形式，体内水解回活性酸；亦是肌毒性相关代谢物对照
+ATV-20,F: combo,O=C(O)C[C@H](O)C[C@H](O)CCn1c(-c2ccc(F)cc2)c(-c2ccc(F)cc2)c(C(=O)Nc2ccccc2)c1C1CC1,574.6,6.21,111.8,4,5,12,5,42,0.161,3.43,0.636,False,2,组合优化：环丙基+对氟苯基，整合C/B区最有利修饰

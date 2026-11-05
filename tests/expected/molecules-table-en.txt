@@ -1,0 +1,1 @@
+test.csv · 3TableGridFirst row is headerStructures: 2 columnsStructuresIDSMILEScanonical_smilesweightIDSMILEScanonical_smilesweightATV-0112.00ATV-02Invalid structure9ATV-03Empty structureEmpty structure0PreviousPage 1Next

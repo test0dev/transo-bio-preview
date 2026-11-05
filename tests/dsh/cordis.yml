@@ -1,0 +1,6 @@
+- id: bio-explorer
+  name: cordis:bio-explorer
+- id: excel
+  name: cordis:excel
+- id: preview-services
+  name: cordis:preview-services

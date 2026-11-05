@@ -1,0 +1,50 @@
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
+import type { DocumentPreviewProps } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import { lazy, Suspense } from 'react'
+import { hasSmilesColumn } from '../csv/parse.ts'
+import { en, zh, type BioExplorerLabels } from '../locale.ts'
+
+const molecule = '@transo/transo-bio-preview/molecule'
+const protein = '@transo/transo-bio-preview/protein'
+const namespace = 'transoBioExplorer'
+const dictionaries = {
+  en: { ...en, moleculeTitle: 'Molecules', proteinTitle: 'Protein structure' },
+  zh: { ...zh, moleculeTitle: '分子', proteinTitle: '蛋白质结构' },
+}
+type Key = keyof typeof dictionaries.en
+
+declare module '@deepseek-ai/dsh-client-ui-slots' {
+  interface LocaleNamespaceMap { transoBioExplorer: Key }
+}
+
+const MoleculeTable = lazy(async () => ({ default: (await import('../molecule/MoleculeTable.tsx')).MoleculeTable }))
+const ProteinViewer = lazy(async () => ({ default: (await import('../protein/ProteinViewer.tsx')).ProteinViewer }))
+
+type Props = DocumentPreviewProps & PropsLocale<'transoBioExplorer'>
+function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pdb' }) {
+  if (content.kind !== 'bytes') return null
+  const labels = Object.fromEntries((Object.keys(en) as Array<keyof BioExplorerLabels>).map(key => [key, t(key)])) as BioExplorerLabels
+  const text = new TextDecoder().decode(content.data)
+  const fileName = decodeURIComponent(resourceAddress.split('/').at(-1) ?? resourceAddress)
+  return <Suspense fallback={<p>{labels.loading}</p>}>
+    {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : <ProteinViewer text={text} fileName={fileName} labels={labels} />}
+  </Suspense>
+}
+function MoleculeBody(props: Props) { return <Body {...props} kind="csv" /> }
+function ProteinBody(props: Props) { return <Body {...props} kind="pdb" /> }
+
+/** Required client registries. */
+export const inject = ['slots', 'locale', 'documentPreviews']
+/** Register viewers for authorized complete-byte document previews. */
+export function apply(ctx: Context): void {
+  ctx.effect(() => ctx.locale.register(namespace, { ...dictionaries, ja: dictionaries.en, es: dictionaries.en, fr: dictionaries.en, de: dictionaries.en, ru: dictionaries.en, pt: dictionaries.en }))
+  const t = ctx.locale.bind(namespace)
+  ctx.effect(() => ctx.documentPreviews.register({ id: molecule, extensions: ['csv'], title: () => t('moleculeTitle'), loading: 'bytes-complete', matchesContent: data => hasSmilesColumn(new TextDecoder().decode(data)) }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete' }))
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: molecule, locale: namespace }, MoleculeBody)))
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: protein, locale: namespace }, ProteinBody)))
+}

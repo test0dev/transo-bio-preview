@@ -1,0 +1,68 @@
+# Transo Bio Preview
+
+[English](README.md) | 中文
+
+## 概述
+
+为 Transo 提供本地 CSV 分子及 PDB 结构预览。独立示例和 DSH 适配器共用 React 查看器；文件内容留在本地。DSH 适配器使用现有已授权文档预览提供的字节。
+
+## React 模块
+
+从 `@transo/transo-bio-preview/csv` 导入 `MoleculeTable`、`parseCsv`、`hasSmilesColumn`、`CsvResult`、`en`、`zh` 和 `BioPreviewLabels`。从 `@transo/transo-bio-preview/pdb` 导入 `ProteinViewer`、`pdbInfo`、`en`、`zh` 和 `BioPreviewLabels`。两个查看器都接收完整 `text`、原始 `fileName` 和 `labels`；可使用 `en`、`zh` 或完整的 `BioPreviewLabels`。两个模块均为普通 ESM，与消费应用共享 React 18 或 19，并携带各自的本地图形资源和样式。样式优先使用宿主 DSH token，缺少 token 时使用示例配色。模块无需 Cordis；可选的 Cordis peer 仅供 DSH 适配器使用。
+
+```tsx
+import { MoleculeTable, en } from '@transo/transo-bio-preview/csv'
+import { ProteinViewer } from '@transo/transo-bio-preview/pdb'
+
+function Previews({ csvText, pdbText }: { csvText: string; pdbText: string }) {
+  return <>
+    <MoleculeTable text={csvText} fileName="molecules.csv" labels={en} />
+    <ProteinViewer text={pdbText} fileName="protein.pdb" labels={en} />
+  </>
+}
+```
+
+## 文件预览
+
+CSV 将表头去除首尾空白并转为小写，然后识别所有匹配 `/(^|[_\s-])smiles$/` 的列，例如 `SMILES`、`canonical_smiles`、`input smiles` 和 `product-SMILES`。默认选中全部匹配列。表格的结构菜单可逐项多选任意 CSV 列；选中单元格显示结构图或无效／空结构提示，并通过 title 和无障碍标签保留原文，取消选择后恢复原始数据。全部取消后显示纯数据表并隐藏模式控件。网格使用独立的全列单选；修改表格选择会清除网格覆盖值，并默认使用 CSV 顺序中的第一个已选列。网格标题优先使用 ID 或名称列，否则显示行号。字段和行顺序保持不变。表格和网格每页显示 50 行，网格可选择显示字段。CSV 限制为 25 MiB、100,000 数据行及 256 列；超限或格式错误会提示，不会截断。超过 4,096 字符的结构标为无效。普通 CSV 保留 DSH 的 Excel 预览。
+
+PDB 查看器显示原子数，支持旋转、缩放、卡通／棒状／球状表示及重置视角。蛋白坐标默认卡通，其他结构默认棒状。RDKit 与 3Dmol 在本地运行，图形画布位于沙箱 iframe。RDKit 通过 `instantiateWasm` 编译随包携带的 WASM，不请求远程资源。每个分子查看器拥有独立运行时和有界 SVG 缓存。重置恢复初始旋转、中心及缩放。
+
+独立示例需要 Node.js，在 `examples/` 下运行：
+
+```sh
+npm ci
+npm run dev
+```
+
+访问 Vite 服务的 `/examples`、`/examples/molecules/atorvastatin` 或 `/examples/protein`。文件选择器读取本地 CSV 和 PDB，下载链接提供原文件内容。`npm test` 运行源码测试，`npm run build` 构建示例。这两个命令均无需 Harness 检出目录或已构建的 DSH 产物。示例通过本地 Vite alias 将公开模块名解析到源码文件。
+
+在 `examples/` 运行 `npm test`，查看器源码测试会重放 `tests/expected/` 内的中英文可见文本 fixture，覆盖表格／网格输出、结构列选择、无效和空结构，以及 PDB 控件和无效文件提示；分子组件 fixture 使用测试替身。独立的真实 RDKit 测试使用随包 WASM 绘制给定的 atorvastatin SMILES，无需网络。分页测试覆盖表格和网格的 101 条记录。这些 fixture 不验证 WebGL 渲染。
+
+DSH 集成测试在 Harness 仓库根目录运行 `pnpm exec vitest run packages/biotech/transo-bio-explorer/tests/dsh/loader-composition.client.spec.tsx`。测试通过 Loader 加载专用 `cordis.yml`，覆盖预览选择、实际渲染和插件卸载；独立示例的 `npm test` 排除此 DSH 专用目录。
+
+构建 DSH 客户端产物后，在 Harness 根目录运行 `node packages/biotech/transo-bio-explorer/tests/artifacts/client-bundle.mjs`，检查入口和懒加载查看器工厂能否通过模块表 require API 加载。这项检查使用构建后的 `lib/` 文件，与源码测试分开。运行 `node packages/biotech/transo-bio-explorer/tests/artifacts/public-exports.mjs`，可通过包导出表导入两个公开 ESM 模块，解析样例，并使用消费方 React 实例渲染。
+
+CSV 示例是从 [Biomni 任务](https://biomni.phylo.bio/projects/proj_0d385645ed/tasks/sess_ae65e6e8b7d2)下载的原始 `atorvastatin_analog_designs.csv`，包含 21 条记录和 17 列。PDB 示例为 [1UBQ](https://www.rcsb.org/structure/1UBQ)，下载自 [RCSB PDB](https://files.rcsb.org/download/1UBQ.pdb)。
+
+## Model Experience
+
+### 文件预览
+
+#### 模型可见内容
+
+`@transo/transo-bio-preview` 文档预览不增加工具、提示词或 Session 事件。文件内容仅向用户展示；既有附件与文件工具保持原有行为。
+
+#### Token 影响
+
+查看器不增加模型输入 token。
+
+#### KV Cache 影响
+
+切换展示模式或结构不改变模型提示词前缀。
+
+## Known Limitations and Deferred Work
+
+- DSH 分子预览需要可识别的 SMILES 表头，不从任意单元格推断化学结构。独立 CSV 查看器在无匹配表头时显示纯数据表，允许手动选择结构列。查看器只展示已有数据，不提供属性预测、编辑或科学验证。
+- PDB 图形需要浏览器 WebGL。初始化失败时丢弃失败画布并显示本地化提示；恢复图形支持后可重新打开文件。分子运行时失败时保留原始单元格并显示提示，可重新打开文件重试。
+- PDF、更多结构格式和后端处理留待后续。

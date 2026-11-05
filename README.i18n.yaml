@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/biotech/transo-bio-explorer/README.md
+/transo-bio-preview:
+  en: 1e33e5279fc56223
+  zh: e0fddad5998ae47c
+/transo-bio-preview/summary:
+  en: 9c7b4148ce77015e
+  zh: 14c2e76cc332a1ce
+/transo-bio-preview/react-modules:
+  en: 42f457bfb2c8c9b8
+  zh: 4070b61b00632f34
+/transo-bio-preview/file-previews:
+  en: cf88a787a6fc220b
+  zh: 23eb1e790f2b8845
+/transo-bio-preview/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/transo-bio-preview/model-experience/file-previews:
+  en: 8ced8f6e4ef1c465
+  zh: fc095b35173a359f
+/transo-bio-preview/model-experience/file-previews/what-the-model-sees:
+  en: 16b0e030f36526af
+  zh: 0c65f826748400f2
+/transo-bio-preview/model-experience/file-previews/token-effect:
+  en: f1403155821a80b7
+  zh: ac32d300f6353370
+/transo-bio-preview/model-experience/file-previews/kv-cache-effect:
+  en: d42a1ca530ae0579
+  zh: 389537c96434c2a8
+/transo-bio-preview/known-limitations-and-deferred-work:
+  en: 1590e13b9da150fd
+  zh: be8c706b2472c04b
