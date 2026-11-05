@@ -21,15 +21,18 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 
 const MoleculeTable = lazy(async () => ({ default: (await import('../molecule/MoleculeTable.tsx')).MoleculeTable }))
 const ProteinViewer = lazy(async () => ({ default: (await import('../protein/ProteinViewer.tsx')).ProteinViewer }))
+const ProteinEditor = lazy(async () => ({ default: (await import('../protein/ProteinViewer.tsx')).ProteinEditor }))
 
 type Props = DocumentPreviewProps & PropsLocale<'transoBioExplorer'>
 function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pdb' }) {
   if (content.kind !== 'bytes') return null
   const labels = Object.fromEntries((Object.keys(en) as Array<keyof BioExplorerLabels>).map(key => [key, t(key)])) as BioExplorerLabels
-  const text = new TextDecoder().decode(content.data)
+  const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'pdb' && content.editor !== undefined }).decode(content.data)
   const fileName = decodeURIComponent(resourceAddress.split('/').at(-1) ?? resourceAddress)
   return <Suspense fallback={<p>{labels.loading}</p>}>
-    {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : <ProteinViewer text={text} fileName={fileName} labels={labels} />}
+    {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : content.editor === undefined
+      ? <ProteinViewer text={text} fileName={fileName} labels={labels} />
+      : <ProteinEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />}
   </Suspense>
 }
 function MoleculeBody(props: Props) { return <Body {...props} kind="csv" /> }
@@ -45,7 +48,7 @@ export function apply(ctx: Context): void {
     const text = new TextDecoder().decode(data)
     return hasSmilesColumn(text) || interactionStructures(parseCsv(text)).length > 0
   } }))
-  ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete' }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete', editText: true }))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: molecule, locale: namespace }, MoleculeBody)))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: protein, locale: namespace }, ProteinBody)))
 }

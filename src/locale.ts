@@ -13,6 +13,16 @@ export const en = {
   chains: 'Chains', blankChain: 'Unnamed chain', noLigand: 'No non-water ligand found.', gestures: 'Drag to rotate · Scroll to zoom · Right-drag to pan',
   structureError: 'Unable to load the public structure. Check your connection and retry.', retry: 'Retry', exportError: 'Unable to save the image. Try again.',
   chooseFile: 'Choose local file', download: 'Download original', examples: 'Examples', molecules: 'Molecules', fileError: 'Unable to open file.',
+  editPdb: 'Edit PDB', atomTable: 'Atom table', pdbSource: 'PDB source', atomSerial: 'Serial', atomName: 'Atom',
+  residue: 'Residue', chain: 'Chain', atomRecord: 'Record', occupancy: 'Occupancy', temperature: 'B factor', sourceLine: 'line',
+  editCoordinates: 'Edit coordinates, occupancy, or B factor. Press Enter or leave a cell to apply it.',
+  editCellInvalid: 'Enter a decimal that fits this PDB column.',
+  editInvalid: 'PDB source has invalid or missing atom coordinates. Fix the source to update the model and table.',
+  editSaving: 'Saving changes…', editSaved: 'Saved to the original file.',
+  editConflict: 'The file changed on disk. Copy your edits before discarding the draft and reopening the file.',
+  editFailed: 'Save could not be confirmed. Your draft is kept. Retry or copy your edits.',
+  editDiscard: 'Discard draft and reopen file', editLocal: 'Draft updated in this page.',
+  editLocalNotice: 'Edits stay in this page. Download the edited PDB to keep a copy.', downloadEdited: 'Download edited PDB',
 } as const
 /** Complete viewer labels supplied by the owning locale service or example root. */
 export type BioExplorerLabels = { readonly [K in keyof typeof en]: string }
@@ -31,4 +41,14 @@ export const zh: BioExplorerLabels = {
   chains: '链', blankChain: '未命名链', noLigand: '未找到非水配体', gestures: '拖拽旋转 · 滚轮缩放 · 右键拖拽平移',
   structureError: '无法加载公共结构，请检查网络后重试', retry: '重试', exportError: '无法保存图片，请重试',
   chooseFile: '选择本地文件', download: '下载原文件', examples: '示例', molecules: '分子', fileError: '无法打开文件。',
+  editPdb: '编辑 PDB', atomTable: '原子表', pdbSource: 'PDB 原文', atomSerial: '序号', atomName: '原子',
+  residue: '残基', chain: '链', atomRecord: '记录类型', occupancy: '占有率', temperature: 'B 因子', sourceLine: '第',
+  editCoordinates: '可编辑坐标、占有率或 B 因子。按 Enter 或离开单元格应用修改。',
+  editCellInvalid: '请输入符合 PDB 列宽的小数。',
+  editInvalid: 'PDB 原文中的原子坐标无效或缺失。请修正原文以更新模型和表格。',
+  editSaving: '正在保存修改…', editSaved: '已保存到原文件。',
+  editConflict: '磁盘上的文件已更改。请先复制修改，再丢弃草稿并重新打开文件。',
+  editFailed: '无法确认保存结果，草稿仍保留。请重试或复制修改。',
+  editDiscard: '丢弃草稿并重新打开文件', editLocal: '已更新本页草稿。',
+  editLocalNotice: '修改仅保留在此页面。请下载修改后的 PDB 以保留副本。', downloadEdited: '下载修改后的 PDB',
 }

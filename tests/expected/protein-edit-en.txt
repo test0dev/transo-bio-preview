@@ -1,0 +1,5 @@
+Atom table
+Edit coordinates, occupancy, or B factor. Press Enter or leave a cell to apply it.
+Serial | Atom | X | Y | Z | Occupancy | B factor | Residue | Chain | Record
+PDB source
+PDB source has invalid or missing atom coordinates. Fix the source to update the model and table.
