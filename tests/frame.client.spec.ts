@@ -10,22 +10,42 @@ function harness() {
     clear: vi.fn(), addModel: vi.fn(), setStyle: vi.fn(), addStyle: vi.fn(), zoomTo: vi.fn(), zoom: vi.fn(), getView: () => initialView,
     setView: vi.fn(), render: vi.fn(), removeAllLabels: vi.fn(), addResLabels: vi.fn(), removeAllSurfaces: vi.fn(),
     addSurface: vi.fn().mockResolvedValue(1), spin: vi.fn(), pngURI: vi.fn(() => 'data:image/png;base64,cG5n'), resize: vi.fn(),
+    setBackgroundColor: vi.fn(),
   }
+  const createViewer = vi.fn(() => viewer)
   const parent = { postMessage: vi.fn() }
   let listener: (event: { source: object; data: object }) => void = () => { throw new Error('Missing message listener') }
   const document = proteinFrameDocument('secret')
   const script = document.slice(document.lastIndexOf('<script>') + '<script>'.length, document.lastIndexOf('</script>'))
   runInNewContext(script, {
-    parent, window: { '3Dmol': { createViewer: () => viewer, SurfaceType: { VDW: 1 } } }, document: { getElementById: () => ({}) },
+    parent, window: { '3Dmol': { createViewer, SurfaceType: { VDW: 1 } } }, document: { getElementById: () => ({}) },
     addEventListener: (_name: string, value: typeof listener) => { listener = value },
   })
   const send = (data: object, source: object = parent) => listener({ source, data: { token: 'secret', ...data } })
-  return { viewer, parent, send, initialView }
+  return { createViewer, viewer, parent, send, initialView }
 }
 const ligand = { chain: 'A', resi: 601, resn: 'R75', icode: '' }
 const options = { style: 'cartoon', ligand, highlight: true, pocket: true, surface: false, spin: false, residues: [{ chain: 'B', resi: 32, resn: 'CYS', icode: 'A' }] }
 
 describe('protein frame messages', () => {
+  it('applies authenticated background options without reloading or moving the structure', () => {
+    const h = harness()
+    expect(h.createViewer).toHaveBeenCalledWith(expect.any(Object), { backgroundColor: '#f8f8f8' })
+    h.send({ type: 'load', text: 'coordinates', options: { ...options, bgColor: '#eef4ff' } })
+    expect(h.viewer.setBackgroundColor).toHaveBeenCalledWith('#eef4ff')
+    const update = { type: 'options', options: { ...options, bgColor: 'ivory' } }
+    h.send(update, {})
+    h.send({ ...update, token: 'other' })
+    expect(h.viewer.setBackgroundColor).toHaveBeenCalledTimes(1)
+    h.send(update)
+    expect(h.viewer.setBackgroundColor).toHaveBeenLastCalledWith('ivory')
+    h.send({ type: 'options', options })
+    expect(h.viewer.setBackgroundColor).toHaveBeenLastCalledWith('#f8f8f8')
+    expect(h.viewer.addModel).toHaveBeenCalledTimes(1)
+    expect(h.viewer.zoomTo).toHaveBeenCalledTimes(1)
+    expect(h.viewer.setView).not.toHaveBeenCalled()
+  })
+
   it('accepts only its parent and token and restores the complete initial view', () => {
     const h = harness()
     h.send({ type: 'load', text: 'untrusted', options }, {})

@@ -15,9 +15,10 @@ import { MoleculeTable, en } from '@transo/transo-bio-preview/csv'
 import { ProteinViewer } from '@transo/transo-bio-preview/pdb'
 
 function Previews({ csvText, pdbText }: { csvText: string; pdbText: string }) {
+  // The canvas and PNG use #f8f8f8 when bgColor is omitted.
   return <>
     <MoleculeTable text={csvText} fileName="molecules.csv" labels={en} />
-    <ProteinViewer text={pdbText} fileName="protein.pdb" labels={en} />
+    <ProteinViewer text={pdbText} fileName="protein.pdb" labels={en} bgColor="#eef4ff" />
   </>
 }
 ```

@@ -3,7 +3,7 @@ import library from '3dmol/build/3Dmol-min.js?raw'
 /**
  * Build an isolated document whose realm owns the viewer's global listeners and animation.
  * @param token - Per-frame token checked on messages from the parent window.
- * @returns Self-contained iframe document with local graphics, exact residue selectors and no external requests; PNG data is returned to the parent for download.
+ * @returns Self-contained iframe document with a configurable canvas background, exact residue selectors and no external requests. PNG data is returned to the parent for download.
  */
 export function proteinFrameDocument(token: string): string {
   const script = library.replace(/<\/script/giu, '<\\/script')
@@ -11,10 +11,17 @@ export function proteinFrameDocument(token: string): string {
   return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:"><style>html,body,#view{width:100%;height:100%;margin:0;overflow:hidden}</style></head><body><div id="view"></div><script>${script}</script><script>
     (() => {
       const token = ${key}; let viewer; let initialView; let options; let surface = false;
+      const defaultBgColor = '#f8f8f8';
+      let bgColor = defaultBgColor;
       const report = (type, error) => parent.postMessage({token, type, message: error === undefined ? undefined : String(error)}, '*');
       const residue = value => ({chain: value.chain || ' ', resi: value.resi, resn: value.resn, icode: value.icode || ' '});
       const validOptions = value => value && ['cartoon','stick','sphere'].includes(value.style);
       const draw = () => {
+        const nextBgColor = typeof options.bgColor === 'string' ? options.bgColor : defaultBgColor;
+        if (nextBgColor !== bgColor) {
+          viewer.setBackgroundColor(nextBgColor);
+          bgColor = nextBgColor;
+        }
         viewer.setStyle({}, {[options.style]: options.style === 'cartoon' ? {color:'spectrum'} : {colorscheme:'Jmol'}});
         viewer.setStyle({hetflag:true, not:{resn:['HOH','WAT','DOD']}}, {stick:{colorscheme:'Jmol', radius:0.15}});
         viewer.setStyle({resn:['HOH','WAT','DOD']}, {});
@@ -36,7 +43,7 @@ export function proteinFrameDocument(token: string): string {
         viewer.render();
       };
       try {
-        viewer = window['3Dmol'].createViewer(document.getElementById('view'), {backgroundColor:'white'});
+        viewer = window['3Dmol'].createViewer(document.getElementById('view'), {backgroundColor:defaultBgColor});
         if (!viewer) throw new Error('viewer unavailable');
         addEventListener('message', event => {
           const message = event.data;
