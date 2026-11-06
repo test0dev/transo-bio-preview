@@ -13,8 +13,18 @@ describe('protein viewer', () => {
     expect(screen.getByText(`one.pdb · ${labels.atoms}: 1`)).toBeDefined()
     expect(screen.getByRole('button', { name: labels.reset })).toBeDefined()
     await expect(`${view.container.textContent}\n`).toMatchFileSnapshot(`./expected/protein-controls-${locale}.txt`)
-    fireEvent.click(screen.getByRole('button', { name: labels.stick }))
-    expect(screen.getByRole('button', { name: labels.stick }).getAttribute('aria-pressed')).toBe('true')
+    const frame = view.container.querySelector('iframe')
+    const cartoon = screen.getByRole('tab', { name: labels.cartoon, selected: true })
+    const stick = screen.getByRole('tab', { name: labels.stick })
+    const sphere = screen.getByRole('tab', { name: labels.sphere })
+    fireEvent.keyDown(cartoon, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: labels.stick, selected: true })).toBe(stick)
+    expect(document.activeElement).toBe(stick)
+    fireEvent.keyDown(stick, { key: 'End' })
+    expect(screen.getByRole('tabpanel', { name: labels.sphere }).querySelector('iframe')).toBe(frame)
+    fireEvent.keyDown(sphere, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: labels.cartoon, selected: true })).toBe(cartoon)
+    expect(document.activeElement).toBe(cartoon)
     view.rerender(<ProteinViewer text="invalid" fileName="two.pdb" labels={labels} />)
     expect(screen.getByText(labels.invalidProtein)).toBeDefined()
     expect(view.container.querySelector('iframe')).toBeNull()
@@ -38,10 +48,11 @@ it('updates the background in place, downloads authenticated PNG and clears acti
     return { frame, post }
   }
   const old = await connect()
+  expect(screen.getByRole('tab', { name: en.stick, selected: true })).toBeDefined()
   expect(old.post).toHaveBeenNthCalledWith(1, expect.objectContaining({
     type: 'load', options: expect.objectContaining({ bgColor: '#eef4ff' }),
   }), '*')
-  fireEvent.click(screen.getByRole('button', { name: en.sphere }))
+  fireEvent.click(screen.getByRole('tab', { name: en.sphere }))
   old.post.mockClear()
   view.rerender(<ProteinViewer text={atom} fileName="first.pdb" labels={en} bgColor="ivory" />)
   expect(view.container.querySelector('iframe')).toBe(old.frame)

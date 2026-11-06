@@ -107,3 +107,73 @@
 .proteinControls { margin-block: 8px; gap: 6px 8px; }
 .proteinControls select { max-width: min(260px, 100%); }
 .proteinViewer .gestures { margin: 4px 0 8px; }
+.previewTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-module-platform, #edf2f1);
+}
+.viewer .previewTabs button {
+  padding: 4px 10px;
+  color: var(--dsw-alias-label-secondary, #55666d);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+.viewer .previewTabs button[aria-selected='true'] {
+  color: var(--dsw-alias-label-primary, #243136);
+  background: var(--dsw-alias-bg-layer-3, #fff);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2, #b8c7c2);
+  font-weight: 500;
+}
+.pdbEditor { border-top: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); }
+.pdbEditView { min-width: 0; margin-block-start: 8px; }
+.pdbEditLoading { display: grid; place-items: center; min-height: 300px; }
+.pdbEditLoading::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--dsw-alias-border-l2, #b8c7c2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  corner-shape: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pdbEditLoading::before { animation: pdbEditSpin 0.8s linear infinite; }
+}
+@keyframes pdbEditSpin { to { transform: rotate(360deg); } }
+.pdbAtomScroll { max-width: 100%; max-height: 300px; overflow: auto; }
+.pdbAtomTable { border-collapse: separate; border-spacing: 0; min-width: 100%; }
+.pdbAtomTable th, .pdbAtomTable td {
+  padding: 4px 6px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2);
+  text-align: start;
+  white-space: nowrap;
+}
+.pdbAtomTable thead th { position: sticky; top: 0; z-index: 1; background: var(--dsw-alias-bg-layer-2, #fff); }
+.pdbAtomTable input, .pdbSource {
+  box-sizing: border-box;
+  padding: 4px;
+  color: inherit;
+  background: var(--dsw-alias-bg-layer-2, #fff);
+  border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2);
+  border-radius: 4px;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+}
+.pdbAtomTable input { width: 9ch; }
+.pdbCellError { display: block; max-width: 12ch; white-space: normal; }
+.pdbEditPager { margin-block: 8px 12px; }
+.pdbSource {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 55vh, 560px);
+  min-height: 8em;
+  max-height: 70vh;
+  overflow: auto;
+  resize: vertical;
+}
+@media (pointer: coarse) { .pdbAtomTable input, .pdbSource { font-size: 16px; } }

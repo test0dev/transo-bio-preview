@@ -93,6 +93,7 @@ describe('Bio Explorer Loader composition', () => {
     expect(h.previews.candidates('ordinary.csv', new TextEncoder().encode('name,value\na,CCO')).map(item => item.id)).toEqual([EXCEL])
     expect(h.previews.candidates('suffix.csv', new TextEncoder().encode('ID,product-SMILES\na,CCO')).map(item => item.id)).toEqual([MOLECULE, EXCEL])
     expect(h.previews.candidates('structure.pdb').map(item => item.id)).toEqual([PROTEIN])
+    expect(h.previews.candidates('structure.pdb')[0]?.editText).toBe(true)
     const body = h.rt.renderSlot(SLOT, h.owner(text), { entryKey: MOLECULE, session: h.session, hookContext })
     expect(await body.view.findByText('12.00')).toBeDefined()
     expect(body.view.getByText('Empty structure')).toBeDefined()
@@ -100,6 +101,7 @@ describe('Bio Explorer Loader composition', () => {
     expect(body.view.getByRole('heading', { name: 'ATV-01' })).toBeDefined()
     body.update(h.owner('invalid PDB', 'invalid.pdb'), { entryKey: PROTEIN, session: h.session, hookContext })
     expect(await body.view.findByRole('status')).toHaveProperty('textContent', 'No valid atoms found.')
+    expect(body.view.queryByRole('textbox', { name: 'PDB source' })).toBeNull()
   })
 
   it('routes recognized interaction CSV through Loader, fetches only public coordinates, and retains original records', async () => {
