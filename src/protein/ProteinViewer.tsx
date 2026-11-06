@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { BioExplorerLabels } from '../locale.ts'
 import { pdbInfo, pdbDetails, type PocketResidue } from './info.ts'
 import { ProteinEditPanel, type ProteinEditorProps } from './ProteinEditor.tsx'
+import { PreviewTabs } from './PreviewTabs.tsx'
 import styles from '../Viewer.module.css'
 
 interface ProteinProps { text: string; fileName: string; labels: BioExplorerLabels; pocketResidues?: PocketResidue[] | undefined; bgColor?: string | undefined; live?: boolean }
 type Style = 'cartoon' | 'stick' | 'sphere'
+const representations = ['cartoon', 'stick', 'sphere'] as const
 interface Options { style: Style; ligand: PocketResidue | undefined; highlight: boolean; pocket: boolean; surface: boolean; spin: boolean; residues: PocketResidue[] | undefined; bgColor: string | undefined }
 function ProteinFrame({ text, options, labels, reset, focus, capture, fileName }: { text: string; options: Options; labels: BioExplorerLabels; reset: number; focus: number; capture: number; fileName: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
@@ -79,14 +81,14 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName }
 /**
  * Display a PDB structure using an isolated local graphics runtime.
  * @param props - Complete PDB, filename and labels. `pocketResidues` selects exact CSV residues when supplied. Otherwise pocket displays geometric neighbors within 5 Å. `bgColor` accepts a 3Dmol color string, defaults to `#f8f8f8`, and updates the canvas and PNG background without resetting the view. `live` updates the structure inside the current frame while editing one file.
- * @returns Structure metadata, ligand choices and canvas controls, or a localized invalid-file notice. The largest non-water HETATM residue is initially selected; chemical identity remains user-selectable.
+ * @returns Structure metadata, ligand choices and representation tabs sharing one canvas, or a localized invalid-file notice. The largest non-water HETATM residue is initially selected. The ligand choice remains editable.
  */
 export function ProteinViewer(props: ProteinProps) {
   return <ProteinModel key={props.live ? props.fileName : props.fileName + props.text} {...props} />
 }
 
 /**
- * Display the last valid structure above its atom table and source editor.
+ * Display the last valid structure above tabs for its atom table and PDB source.
  * @param props - original PDB, current draft and the owner's edit callbacks.
  * @returns one model and the editors that update it.
  */
@@ -99,6 +101,7 @@ export function ProteinEditor(props: ProteinEditorProps) {
 }
 
 function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: ProteinProps) {
+  const tabsId = useId()
   const info = useMemo(() => pdbInfo(text), [text])
   const details = useMemo(() => pdbDetails(text), [text])
   const [selected, setSelected] = useState<Style>()
@@ -117,13 +120,17 @@ function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: Prote
   return <section className={`${styles.viewer} ${styles.proteinViewer}`}>
     <div className={styles.proteinMetadata}><p>{fileName} · {labels.atoms}: {info.atoms}</p><span>{labels.chains}: {details.chains.map(chain => chain || labels.blankChain).join(', ')}</span></div>
     {details.title !== '' && <h3 className={styles.proteinTitle}>{details.title}</h3>}
-    <div className={`${styles.controls} ${styles.proteinControls}`}>{(['cartoon', 'stick', 'sphere'] as const).map(value => <button type="button" key={value} aria-pressed={style === value} onClick={() => setSelected(value)}>{labels[value]}</button>)}
+    <div className={`${styles.controls} ${styles.proteinControls}`}>
+      <PreviewTabs id={tabsId} label={labels.proteinTitle} items={representations.map(value => ({ value, label: labels[value] }))}
+        value={style} onChange={setSelected} />
       {ligand !== undefined ? <><label>{labels.ligand}<select value={ligandIndex} onChange={event => setLigandIndex(Number(event.target.value))}>{details.ligands.map((value, index) => <option value={index} key={index}>{value.resn} · {value.chain || labels.blankChain}:{value.resi}{value.icode} · {value.atoms}</option>)}</select></label><label><input type="checkbox" checked={highlight} onChange={event => setHighlight(event.target.checked)} />{labels.highlightLigand}</label></> : <span>{labels.noLigand}</span>}
       <label><input type="checkbox" disabled={pocketResidues === undefined && ligand === undefined} checked={pocket} onChange={event => setPocket(event.target.checked)} />{pocketResidues === undefined ? labels.nearbyResidues : labels.pocketResidues}</label>
       <label><input type="checkbox" checked={surface} onChange={event => setSurface(event.target.checked)} />{labels.surface}</label>
       <label><input type="checkbox" checked={spin} onChange={event => setSpin(event.target.checked)} />{labels.spin}</label>
     <button type="button" disabled={ligand === undefined} onClick={() => setFocus(value => value + 1)}>{labels.focusLigand}</button><button type="button" onClick={() => { setSpin(false); setReset(value => value + 1) }}>{labels.reset}</button><button type="button" onClick={() => setCapture(value => value + 1)}>{labels.savePng}</button></div>
     <p className={styles.gestures}>{labels.gestures}</p>
-    <ProteinFrame text={text} options={options} labels={labels} reset={reset} focus={focus} capture={capture} fileName={fileName} />
+    <div role="tabpanel" id={`${tabsId}-panel`} aria-labelledby={`${tabsId}-${style}`}>
+      <ProteinFrame text={text} options={options} labels={labels} reset={reset} focus={focus} capture={capture} fileName={fileName} />
+    </div>
   </section>
 }
