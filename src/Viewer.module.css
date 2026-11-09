@@ -106,6 +106,17 @@
 .proteinViewer .proteinTitle { margin: 4px 0; }
 .proteinControls { margin-block: 8px; gap: 6px 8px; }
 .proteinControls select { max-width: min(260px, 100%); }
+.ligandControls { min-width: 0; margin: 8px 0; padding: 8px 12px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 8px; }
+.ligandControls legend { padding: 0 4px; font-weight: 500; }
+.ligandControls p { margin: 0 0 8px; color: var(--dsw-alias-label-secondary, #55666d); font-size: 12px; }
+.ligandControls .controls { margin: 0; }
+.colorPicker { width: 40px; height: 30px; padding: 2px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 6px; background: var(--dsw-alias-bg-layer-2, #fff); cursor: pointer; }
+.rangeControl input { width: 120px; margin: 0; }
+.rangeControl output { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+.surfaceLegend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-block: 8px; }
+.surfaceLegend > span { display: inline-flex; align-items: center; gap: 4px; }
+.surfaceLegend i { width: 10px; height: 10px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 2px; }
+.surfaceLegend .surfaceGradient { width: 100px; height: 10px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 2px; }
 .proteinViewer .gestures { margin: 4px 0 8px; }
 .previewTabs {
   display: inline-flex;
