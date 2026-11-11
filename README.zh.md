@@ -1,3 +1,8 @@
+---
+description: "为 dsh profile 提供本地 CSV 分子与 PDB 结构预览。"
+kind: "package-bundle"
+---
+
 # Transo Bio Preview
 
 [English](README.md) | 中文
@@ -6,6 +11,15 @@
 
 为 Transo 提供本地 CSV 分子及 PDB 结构预览。独立示例和 DSH 适配器共用 React 查看器；CSV 内容留在本地；识别到相互作用表时，仅向 RCSB 请求公开 PDB 编号对应的结构。DSH 适配器使用现有已授权文档预览提供的字节。
 
+## 目录
+
+- [React 模块](#react-modules)
+- [文件预览](#file-previews)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+<a id="react-modules"></a>
 ## React 模块
 
 从 `@transo/transo-bio-preview/csv` 导入 `MoleculeTable`、`parseCsv`、`hasSmilesColumn`、`CsvResult`、`interactionStructures`、`loadPublicStructure`、`StructureLoader`、`en`、`zh` 和 `BioPreviewLabels`。从 `@transo/transo-bio-preview/pdb` 导入 `ProteinViewer`、`ProteinEditor`、`ProteinDraft`、`pdbInfo`、`pdbDetails`、`PocketResidue`、`PdbLigand`、`en`、`zh` 和 `BioPreviewLabels`。两个查看器都接收完整 `text`、原始 `fileName` 和 `labels`；`MoleculeTable` 还可传入 `loadStructure(accession, signal)` 回调提供离线坐标，`ProteinViewer` 可传入相互作用 CSV 的精确 `pocketResidues`；可使用 `en`、`zh` 或完整的 `BioPreviewLabels`。两个模块均为普通 ESM；CSV 模块按需导入独立 PDB 模块展示相互作用结构，与消费应用共享 React 18 或 19，并携带各自的本地图形资源和样式。样式优先使用宿主 DSH token，缺少 token 时使用示例配色。模块无需 Cordis；可选的 Cordis peer 仅供 DSH 适配器使用。
@@ -23,6 +37,7 @@ function Previews({ csvText, pdbText }: { csvText: string; pdbText: string }) {
 }
 ```
 
+<a id="file-previews"></a>
 ## 文件预览
 
 CSV 将表头去除首尾空白并转为小写，然后识别所有匹配 `/(^|[_\s-])smiles$/` 的列，例如 `SMILES`、`canonical_smiles`、`input smiles` 和 `product-SMILES`。默认选中全部匹配列。表格的结构菜单可逐项多选任意 CSV 列；选中单元格显示结构图或无效／空结构提示，并通过 title 和无障碍标签保留原文，取消选择后恢复原始数据。全部取消后显示纯数据表并隐藏模式控件。网格使用独立的全列单选；修改表格选择会清除网格覆盖值，并默认使用 CSV 顺序中的第一个已选列。网格标题优先使用 ID 或名称列，否则显示行号。字段和行顺序保持不变。表格和网格每页显示 50 行，网格可选择显示字段。CSV 限制为 25 MiB、100,000 数据行及 256 列；超限或格式错误会提示，不会截断。超过 4,096 字符的结构标为无效。普通 CSV 保留 DSH 的 Excel 预览。
@@ -73,3 +88,8 @@ URAT1 CSV 包含 [Biomni 任务](https://biomni.phylo.bio/projects/proj_0d385645
 - DSH CSV 预览需要可识别的 SMILES 表头，或包含公开 PDB 编号的明确相互作用 schema，不从任意单元格推断化学结构。独立 CSV 查看器在无匹配表头时显示纯数据表，允许手动选择结构列。未提供本地坐标加载器时，公共结构需要网络访问。CSV 查看器只展示已有数据，不提供属性预测、编辑或科学验证。PDB 编辑检查坐标字段，不验证化学性质，也不改写原子引用。
 - PDB 图形需要浏览器 WebGL。初始化失败时丢弃失败画布并显示本地化提示；恢复图形支持后可重新打开文件。分子运行时失败时保留原始单元格并显示提示，可重新打开文件重试。
 - PDF、更多结构格式和后端处理留待后续。
+
+<a id="dev-note"></a>
+### 开发备注
+
+无。
