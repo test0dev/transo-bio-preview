@@ -2,18 +2,24 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/biotech/transo-bio-preview/README.md
+/:
+  en: 8bbef1e72ced55b1
+  zh: 88bbbfd695710c56
 /transo-bio-preview:
   en: eebfe80286aaef73
   zh: a83e8ba05c8f6b50
 /transo-bio-preview/summary:
   en: 4f348377b62e08eb
   zh: 62ed34abd3ff3ad7
+/transo-bio-preview/table-of-contents:
+  en: 97a30bac3e1ccf92
+  zh: 4913119e568c9b53
 /transo-bio-preview/react-modules:
-  en: f54e7288d3acdffa
-  zh: 57b2b4bf4e3c5627
+  en: 98c684d931eeb104
+  zh: ea6379def6d2a3e8
 /transo-bio-preview/file-previews:
-  en: ac9dde8297a1b17d
-  zh: 5188d8b379634c06
+  en: ab4e61b2f5d29ade
+  zh: bf09bbbcee31964c
 /transo-bio-preview/model-experience:
   en: 215e7ba838619b7b
   zh: 215e7ba838619b7b
@@ -30,5 +36,8 @@
   en: d42a1ca530ae0579
   zh: 389537c96434c2a8
 /transo-bio-preview/known-limitations-and-deferred-work:
-  en: ff242bc7b23ab84a
-  zh: c6556729e69b83d7
+  en: 67dd7aee691c7c8a
+  zh: d9203cd100fbc7cc
+/transo-bio-preview/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

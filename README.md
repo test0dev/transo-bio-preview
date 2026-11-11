@@ -1,3 +1,8 @@
+---
+description: "Local CSV molecule and PDB structure previews for a dsh profile."
+kind: "package-bundle"
+---
+
 # Transo Bio Preview
 
 English | [中文](README.zh.md)
@@ -6,6 +11,15 @@ English | [中文](README.zh.md)
 
 Local CSV molecule and PDB structure previews for Transo. The standalone examples and DSH adapter use the same React viewers; CSV contents remain local; recognized interaction tables download only their public PDB accession from RCSB. The DSH adapter receives bytes from the existing authorized document preview.
 
+## Table of Contents
+
+- [React modules](#react-modules)
+- [File previews](#file-previews)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
+
+<a id="react-modules"></a>
 ## React modules
 
 Import `MoleculeTable`, `parseCsv`, `hasSmilesColumn`, `CsvResult`, `interactionStructures`, `loadPublicStructure`, `StructureLoader`, `en`, `zh`, and `BioPreviewLabels` from `@transo/transo-bio-preview/csv`. Import `ProteinViewer`, `ProteinEditor`, `ProteinDraft`, `pdbInfo`, `pdbDetails`, `PocketResidue`, `PdbLigand`, `en`, `zh`, and `BioPreviewLabels` from `@transo/transo-bio-preview/pdb`. Each viewer takes complete `text`, the original `fileName`, and `labels`; `MoleculeTable` also accepts an optional `loadStructure(accession, signal)` callback for offline coordinates, and `ProteinViewer` accepts optional exact `pocketResidues` from an interaction CSV; use `en` or `zh`, or provide a complete `BioPreviewLabels` value. Both modules are ordinary ESM; the CSV module lazily imports the independent PDB module for interaction structures. They share the consuming application's React 18 or 19, and include their own local graphics resources and styles. Styles use host DSH tokens when available and the example palette otherwise. They do not require Cordis; the optional Cordis peer belongs to the DSH adapter.
@@ -23,6 +37,7 @@ function Previews({ csvText, pdbText }: { csvText: string; pdbText: string }) {
 }
 ```
 
+<a id="file-previews"></a>
 ## File previews
 
 CSV trims and lowercases headers, then recognizes every header matching `/(^|[_\s-])smiles$/` (for example `SMILES`, `canonical_smiles`, `input smiles`, and `product-SMILES`). All matching columns are selected initially. The table Structures menu independently selects any CSV columns; selected cells show structures or invalid/empty notices, retain original text in their title and accessible label, and return to verbatim data when deselected. Clearing all selections shows a plain data table with display modes hidden. Grid uses an independent single selector over all columns; editing table selections clears that override and defaults to the first selected column in CSV order. Grid titles use an ID or name column when available, otherwise the row number. Fields and row order remain unchanged. Table and grid views paginate by 50 rows, and the grid can show selected fields. CSV is limited to 25 MiB, 100,000 data rows and 256 columns; oversized or malformed files are reported rather than truncated. Structures longer than 4,096 characters are reported as invalid. Ordinary CSV retains the DSH Excel preview.
@@ -73,3 +88,8 @@ Changing display modes or structures does not change model prompt prefixes.
 - The DSH CSV preview requires a recognized SMILES header or the explicit interaction schema with a public PDB accession; it does not infer chemistry from arbitrary cells. Standalone CSV without a matching header starts as a plain data table and permits explicit column selection. Public structures require network access unless a loader supplies local coordinates. The CSV viewers display existing data and provide no property prediction, editing, or scientific validation. PDB editing checks coordinate fields and does not validate chemistry or rewrite atom references.
 - PDB graphics require browser WebGL. Initialization failures discard the failed frame and show a localized notice; reopen the file after restoring graphics support. Molecule runtime failures show a notice while preserving original cells; reopen the file to retry.
 - PDF, additional structure formats, and backend processing are deferred.
+
+<a id="dev-note"></a>
+### Dev Note
+
+None.
