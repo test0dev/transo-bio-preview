@@ -50,6 +50,7 @@
   },
   "scripts": {
     "bundle": "tsdown",
+    "typecheck": "tsc -b",
     "watch": "tsdown --watch"
   },
   "peerDependencies": {

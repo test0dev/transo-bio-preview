@@ -2,7 +2,7 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('3dmol/build/3Dmol-min.js?raw', () => ({ default: '' }))
-// Message tests isolate the viewer; ribbon.spec.ts exercises the real runtime.
+// Message tests isolate the viewer. ribbon.client.spec.ts exercises the real runtime.
 vi.mock('../src/protein/ribbon.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/protein/ribbon.ts')>(),
   scaleRibbonRuntime: (source: string) => source,

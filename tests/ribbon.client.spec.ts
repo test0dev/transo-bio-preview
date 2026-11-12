@@ -1,3 +1,5 @@
+/// <reference path="../src/assets.d.ts" />
+
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 import library from '3dmol/build/3Dmol-min.js?raw'
