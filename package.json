@@ -53,6 +53,7 @@
     }
   },
   "scripts": {
+    "dev": "pnpm --dir examples run dev",
     "bundle": "tsdown",
     "typecheck": "tsc -b",
     "watch": "tsdown --watch"

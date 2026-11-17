@@ -50,11 +50,11 @@ DSH 中可写的工作区 PDB 在模型下方默认打开原子表标签页。�
 
 `.md` 和 `.markdown` 用 Tiptap Markdown 编辑器打开，读取完整文件，可以编辑，并排在内置 Markdown 渲染器之前。查看器菜单仍可切回内置渲染器。卸载本插件后，内置渲染器恢复为该扩展名的打开方式。
 
-独立示例需要 Node.js，在 `examples/` 下运行：
+独立示例需要 Node.js，在仓库根目录运行以下命令。
 
 ```sh
-pnpm install
-pnpm run dev
+pnpm --dir examples install
+pnpm dev
 ```
 
 访问 Vite 服务的 `/examples`、`/examples/molecules/atorvastatin`、`/examples/protein`、`/examples/protein/urat1` 或 `/examples/interactions/urat1`。URAT1 相互作用路径通过 `loadStructure` 使用随包携带的 9IRX／9IRW 坐标，切换和图形展示无需访问 RCSB；其他相互作用文件使用公共解析器。文件选择器读取本地 CSV 和 PDB，原文件下载仍可用。PDB 修改留在当前页面，**下载修改后的 PDB** 可导出最近一次有效草稿的副本。`pnpm test` 运行源码测试，`pnpm run build` 构建示例。这两个命令均无需 Harness 检出目录或已构建的 DSH 产物。示例通过本地 Vite alias 将公开模块名解析到源码文件。

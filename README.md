@@ -50,11 +50,11 @@ Writable DSH workspace PDB files open the Atom table tab below the model. Switch
 
 `.md` and `.markdown` files open in the Tiptap Markdown editor with the complete file loaded. It is editable and ranks ahead of the built-in Markdown renderer, which remains available from the viewer menu. Unloading the plugin restores that built-in renderer.
 
-For standalone examples, install Node.js and run from `examples/`:
+For standalone examples, install Node.js and run from the repository root:
 
 ```sh
-pnpm install
-pnpm run dev
+pnpm --dir examples install
+pnpm dev
 ```
 
 Open `/examples`, `/examples/molecules/atorvastatin`, `/examples/protein`, `/examples/protein/urat1`, or `/examples/interactions/urat1` on the Vite server. The URAT1 interaction route supplies bundled 9IRX/9IRW coordinates through `loadStructure`, so switching and graphics work without RCSB access. Other interaction files use the public resolver. The file picker reads local CSV and PDB files; the original download remains available. PDB edits stay in the page, and **Download edited PDB** exports the last valid draft as a copy. `pnpm test` runs source tests and `pnpm run build` builds the examples. Neither command requires a Harness checkout or built DSH artifacts. Examples resolve the public module names to source files through local Vite aliases.
