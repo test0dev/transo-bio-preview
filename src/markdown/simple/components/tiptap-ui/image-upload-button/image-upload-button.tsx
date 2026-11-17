@@ -1,4 +1,5 @@
-import * as React from "react"
+import { forwardRef, useCallback } from "react"
+import type { MouseEvent } from "react"
 
 // --- Lib ---
 import { parseShortcutKeys } from "../../../lib/tiptap-utils"
@@ -45,7 +46,7 @@ export function ImageShortcutBadge({
  *
  * For custom button implementations, use the `useImage` hook instead.
  */
-export const ImageUploadButton = React.forwardRef<
+export const ImageUploadButton = forwardRef<
   HTMLButtonElement,
   ImageUploadButtonProps
 >(
@@ -77,8 +78,8 @@ export const ImageUploadButton = React.forwardRef<
       onInserted,
     })
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
         if (event.defaultPrevented) return
         handleImage()

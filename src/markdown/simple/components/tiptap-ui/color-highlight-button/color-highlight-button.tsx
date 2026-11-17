@@ -1,4 +1,5 @@
-import * as React from "react"
+import { forwardRef, useCallback, useMemo } from "react"
+import type { CSSProperties, MouseEvent } from "react"
 
 // --- Lib ---
 import { parseShortcutKeys } from "../../../lib/tiptap-utils"
@@ -48,7 +49,7 @@ export function ColorHighlightShortcutBadge({
  *
  * For custom button implementations, use the `useColorHighlight` hook instead.
  */
-export const ColorHighlightButton = React.forwardRef<
+export const ColorHighlightButton = forwardRef<
   HTMLButtonElement,
   ColorHighlightButtonProps
 >(
@@ -83,8 +84,8 @@ export const ColorHighlightButton = React.forwardRef<
       onApplied,
     })
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
         if (event.defaultPrevented) return
         handleColorHighlight()
@@ -92,12 +93,12 @@ export const ColorHighlightButton = React.forwardRef<
       [handleColorHighlight, onClick]
     )
 
-    const buttonStyle = React.useMemo(
+    const buttonStyle = useMemo(
       () =>
         ({
           ...style,
           "--highlight-color": highlightColor,
-        }) as React.CSSProperties,
+        }) as CSSProperties,
       [highlightColor, style]
     )
 
@@ -127,7 +128,7 @@ export const ColorHighlightButton = React.forwardRef<
             <span
               className="tiptap-button-highlight"
               style={
-                { "--highlight-color": highlightColor } as React.CSSProperties
+                { "--highlight-color": highlightColor } as CSSProperties
               }
             />
             {text && <span className="tiptap-button-text">{text}</span>}

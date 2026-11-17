@@ -1,6 +1,7 @@
 "use client"
 
-import * as React from "react"
+import { forwardRef, useCallback, useEffect, useState } from "react"
+import type { Dispatch, FC, KeyboardEvent, MouseEvent, SetStateAction } from "react"
 import type { Editor } from "@tiptap/react"
 
 // --- Hooks ---
@@ -41,7 +42,7 @@ export interface LinkMainProps {
   /**
    * Function to update the URL state.
    */
-  setUrl: React.Dispatch<React.SetStateAction<string | null>>
+  setUrl: Dispatch<SetStateAction<string | null>>
   /**
    * Function to set the link in the editor.
    */
@@ -77,7 +78,7 @@ export interface LinkPopoverProps
 /**
  * Link button component for triggering the link popover
  */
-export const LinkButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
+export const LinkButton = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, children, ...props }, ref) => {
     return (
       <Button
@@ -102,7 +103,7 @@ LinkButton.displayName = "LinkButton"
 /**
  * Main content component for the link popover
  */
-const LinkMain: React.FC<LinkMainProps> = ({
+const LinkMain: FC<LinkMainProps> = ({
   url,
   setUrl,
   setLink,
@@ -112,7 +113,7 @@ const LinkMain: React.FC<LinkMainProps> = ({
 }) => {
   const isMobile = useIsMobile()
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       event.preventDefault()
       setLink()
@@ -189,7 +190,7 @@ const LinkMain: React.FC<LinkMainProps> = ({
 /**
  * Link content component for standalone use
  */
-export const LinkContent: React.FC<{
+export const LinkContent: FC<{
   editor?: Editor | null
 }> = ({ editor }) => {
   const linkPopover = useLinkPopover({
@@ -204,7 +205,7 @@ export const LinkContent: React.FC<{
  *
  * For custom popover implementations, use the `useLinkPopover` hook instead.
  */
-export const LinkPopover = React.forwardRef<
+export const LinkPopover = forwardRef<
   HTMLButtonElement,
   LinkPopoverProps
 >(
@@ -222,7 +223,7 @@ export const LinkPopover = React.forwardRef<
     ref
   ) => {
     const { editor } = useTiptapEditor(providedEditor)
-    const [isOpen, setIsOpen] = React.useState(false)
+    const [isOpen, setIsOpen] = useState(false)
 
     const {
       isVisible,
@@ -241,7 +242,7 @@ export const LinkPopover = React.forwardRef<
       onSetLink,
     })
 
-    const handleOnOpenChange = React.useCallback(
+    const handleOnOpenChange = useCallback(
       (nextIsOpen: boolean) => {
         setIsOpen(nextIsOpen)
         onOpenChange?.(nextIsOpen)
@@ -249,13 +250,13 @@ export const LinkPopover = React.forwardRef<
       [onOpenChange]
     )
 
-    const handleSetLink = React.useCallback(() => {
+    const handleSetLink = useCallback(() => {
       setLink()
       setIsOpen(false)
     }, [setLink])
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
         if (event.defaultPrevented) return
         setIsOpen(!isOpen)
@@ -263,7 +264,7 @@ export const LinkPopover = React.forwardRef<
       [onClick, isOpen]
     )
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (autoOpenOnLinkActive && isActive) {
         setIsOpen(true)
       }

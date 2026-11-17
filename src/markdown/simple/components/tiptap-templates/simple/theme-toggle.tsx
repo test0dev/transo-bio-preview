@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useEffect, useRef, useState } from "react"
 
 // --- UI Primitives ---
 import { Button } from "../../tiptap-ui-primitive/button"
@@ -8,9 +8,9 @@ import { MoonStarIcon } from "../../tiptap-icons/moon-star-icon"
 import { SunIcon } from "../../tiptap-icons/sun-icon"
 
 export function ThemeToggle() {
-  const [isDarkMode, setIsDarkMode] = React.useState<boolean>(false)
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(false)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window.matchMedia !== "function") return
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
     const handleChange = () => setIsDarkMode(mediaQuery.matches)
@@ -18,15 +18,15 @@ export function ThemeToggle() {
     return () => mediaQuery.removeEventListener("change", handleChange)
   }, [])
 
-  React.useEffect(() => {
+  useEffect(() => {
     const initialDarkMode =
       !!document.querySelector('meta[name="color-scheme"][content="dark"]') ||
       (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches)
     setIsDarkMode(initialDarkMode)
   }, [])
 
-  const buttonRef = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
     buttonRef.current?.closest(".simple-editor-wrapper")?.classList.toggle("dark", isDarkMode)
   }, [isDarkMode])
 

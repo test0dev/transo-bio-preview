@@ -1,7 +1,8 @@
-import * as React from "react"
+import { memo } from "react"
+import type { SVGProps } from "react"
 
-export const BlockquoteIcon = React.memo(
-  ({ className, ...props }: React.SVGProps<SVGSVGElement>) => {
+export const BlockquoteIcon = memo(
+  ({ className, ...props }: SVGProps<SVGSVGElement>) => {
     return (
       <svg
         width="24"

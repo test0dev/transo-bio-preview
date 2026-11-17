@@ -1,19 +1,20 @@
 "use client"
 
-import * as React from "react"
+import { forwardRef } from "react"
+import type { ComponentProps } from "react"
 import { cn } from "../../../lib/tiptap-utils"
 import "./card.css"
 
-const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
+const Card = forwardRef<HTMLDivElement, ComponentProps<"div">>(
   ({ className, ...props }, ref) => {
     return <div ref={ref} className={cn("tiptap-card", className)} {...props} />
   }
 )
 Card.displayName = "Card"
 
-const CardHeader = React.forwardRef<
+const CardHeader = forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"div">
+  ComponentProps<"div">
 >(({ className, ...props }, ref) => {
   return (
     <div ref={ref} className={cn("tiptap-card-header", className)} {...props} />
@@ -21,7 +22,7 @@ const CardHeader = React.forwardRef<
 })
 CardHeader.displayName = "CardHeader"
 
-const CardBody = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
+const CardBody = forwardRef<HTMLDivElement, ComponentProps<"div">>(
   ({ className, ...props }, ref) => {
     return (
       <div ref={ref} className={cn("tiptap-card-body", className)} {...props} />
@@ -30,9 +31,9 @@ const CardBody = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
 )
 CardBody.displayName = "CardBody"
 
-const CardItemGroup = React.forwardRef<
+const CardItemGroup = forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"div"> & {
+  ComponentProps<"div"> & {
     orientation?: "horizontal" | "vertical"
   }
 >(({ className, orientation = "vertical", ...props }, ref) => {
@@ -47,9 +48,9 @@ const CardItemGroup = React.forwardRef<
 })
 CardItemGroup.displayName = "CardItemGroup"
 
-const CardGroupLabel = React.forwardRef<
+const CardGroupLabel = forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"div">
+  ComponentProps<"div">
 >(({ className, ...props }, ref) => {
   return (
     <div
@@ -61,9 +62,9 @@ const CardGroupLabel = React.forwardRef<
 })
 CardGroupLabel.displayName = "CardGroupLabel"
 
-const CardFooter = React.forwardRef<
+const CardFooter = forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"div">
+  ComponentProps<"div">
 >(({ className, ...props }, ref) => {
   return (
     <div ref={ref} className={cn("tiptap-card-footer", className)} {...props} />

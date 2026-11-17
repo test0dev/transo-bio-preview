@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useMemo } from "react"
 import type { Editor } from "@tiptap/react"
 import { useCurrentEditor, useEditorState } from "@tiptap/react"
 
@@ -19,7 +19,7 @@ export function useTiptapEditor(providedEditor?: Editor | null): {
   canCommand?: Editor["can"]
 } {
   const { editor: coreEditor } = useCurrentEditor()
-  const mainEditor = React.useMemo(
+  const mainEditor = useMemo(
     () => providedEditor || coreEditor,
     [providedEditor, coreEditor]
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import { useEffect, useRef, useState } from "react"
 import { EditorContent, EditorContext, useEditor } from "@tiptap/react"
 
 // --- Tiptap Core Extensions ---
@@ -195,13 +195,13 @@ const MobileToolbarContent = ({
 export function SimpleEditor({ content, editable = true, ariaLabel = "Main content area, start typing to enter text.", onChange, onHold }: SimpleEditorProps) {
   const isMobile = useIsMobile()
   const { height } = useWindowSize()
-  const [mobileView, setMobileView] = React.useState<
+  const [mobileView, setMobileView] = useState<
     "main" | "highlighter" | "link"
   >("main")
-  const toolbarRef = React.useRef<HTMLDivElement>(null)
-  const sourceRef = React.useRef(content)
-  const changeRef = React.useRef(onChange)
-  const holdRef = React.useRef(onHold)
+  const toolbarRef = useRef<HTMLDivElement>(null)
+  const sourceRef = useRef(content)
+  const changeRef = useRef(onChange)
+  const holdRef = useRef(onHold)
   changeRef.current = onChange
   holdRef.current = onHold
 
@@ -261,7 +261,7 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
     ],
   }, [ariaLabel, editable])
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (editor === null || content === sourceRef.current || editor.getMarkdown() === content) return
     editor.commands.setContent(content, { contentType: "markdown", emitUpdate: false })
     sourceRef.current = editor.getMarkdown()
@@ -272,7 +272,7 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
     overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
   })
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isMobile && mobileView !== "main") {
       setMobileView("main")
     }

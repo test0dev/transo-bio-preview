@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import { useCallback, useEffect, useState } from "react"
 import { type Editor } from "@tiptap/react"
 import { NodeSelection, TextSelection } from "@tiptap/pm/state"
 
@@ -271,11 +271,11 @@ export function useHeading(config: UseHeadingConfig) {
   } = config
 
   const { editor } = useTiptapEditor(providedEditor)
-  const [isVisible, setIsVisible] = React.useState<boolean>(true)
+  const [isVisible, setIsVisible] = useState<boolean>(true)
   const canToggleState = canToggle(editor, level)
   const isActive = isHeadingActive(editor, level)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return
 
     const handleSelectionUpdate = () => {
@@ -291,7 +291,7 @@ export function useHeading(config: UseHeadingConfig) {
     }
   }, [editor, level, hideWhenUnavailable])
 
-  const handleToggle = React.useCallback(() => {
+  const handleToggle = useCallback(() => {
     if (!editor) return false
 
     const success = toggleHeading(editor, level)

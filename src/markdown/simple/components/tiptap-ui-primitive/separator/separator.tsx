@@ -1,15 +1,16 @@
-import * as React from "react"
+import { forwardRef } from "react"
+import type { HTMLAttributes } from "react"
 import "./separator.css"
 import { cn } from "../../../lib/tiptap-utils"
 
 export type Orientation = "horizontal" | "vertical"
 
-export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
   orientation?: Orientation
   decorative?: boolean
 }
 
-export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
+export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(
   ({ decorative, orientation = "vertical", className, ...divProps }, ref) => {
     const ariaOrientation = orientation === "vertical" ? orientation : undefined
     const semanticProps = decorative

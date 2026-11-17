@@ -1,6 +1,7 @@
 "use client"
 
-import * as React from "react"
+import { useRef, useState } from "react"
+import type { ChangeEvent, DragEvent, FC, MouseEvent, ReactNode } from "react"
 import type { NodeViewProps } from "@tiptap/react"
 import { NodeViewWrapper } from "@tiptap/react"
 import { Button } from "../../tiptap-ui-primitive/button"
@@ -83,7 +84,7 @@ export interface UploadOptions {
  * Custom hook for managing multiple file uploads with progress tracking and cancellation
  */
 function useFileUpload(options: UploadOptions) {
-  const [fileItems, setFileItems] = React.useState<FileItem[]>([])
+  const [fileItems, setFileItems] = useState<FileItem[]>([])
 
   const uploadFile = async (file: File): Promise<string | null> => {
     if (file.size > options.maxSize) {
@@ -212,7 +213,7 @@ function useFileUpload(options: UploadOptions) {
   }
 }
 
-const CloudUploadIcon: React.FC = () => (
+const CloudUploadIcon: FC = () => (
   <svg
     width="24"
     height="24"
@@ -232,7 +233,7 @@ const CloudUploadIcon: React.FC = () => (
   </svg>
 )
 
-const FileIcon: React.FC = () => (
+const FileIcon: FC = () => (
   <svg
     width="43"
     height="57"
@@ -251,7 +252,7 @@ const FileIcon: React.FC = () => (
   </svg>
 )
 
-const FileCornerIcon: React.FC = () => (
+const FileCornerIcon: FC = () => (
   <svg
     width="10"
     height="10"
@@ -278,26 +279,26 @@ interface ImageUploadDragAreaProps {
    * @optional
    * @default undefined
    */
-  children?: React.ReactNode
+  children?: ReactNode
 }
 
 /**
  * A component that creates a drag-and-drop area for image uploads
  */
-const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({
+const ImageUploadDragArea: FC<ImageUploadDragAreaProps> = ({
   onFile,
   children,
 }) => {
-  const [isDragOver, setIsDragOver] = React.useState(false)
-  const [isDragActive, setIsDragActive] = React.useState(false)
+  const [isDragOver, setIsDragOver] = useState(false)
+  const [isDragActive, setIsDragActive] = useState(false)
 
-  const handleDragEnter = (e: React.DragEvent) => {
+  const handleDragEnter = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setIsDragActive(true)
   }
 
-  const handleDragLeave = (e: React.DragEvent) => {
+  const handleDragLeave = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -306,13 +307,13 @@ const ImageUploadDragArea: React.FC<ImageUploadDragAreaProps> = ({
     }
   }
 
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setIsDragOver(true)
   }
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = (e: DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setIsDragActive(false)
@@ -351,7 +352,7 @@ interface ImageUploadPreviewProps {
 /**
  * Component that displays a preview of an uploading file with progress
  */
-const ImageUploadPreview: React.FC<ImageUploadPreviewProps> = ({
+const ImageUploadPreview: FC<ImageUploadPreviewProps> = ({
   fileItem,
   onRemove,
 }) => {
@@ -408,7 +409,7 @@ const ImageUploadPreview: React.FC<ImageUploadPreviewProps> = ({
   )
 }
 
-const DropZoneContent: React.FC<{ maxSize: number; limit: number }> = ({
+const DropZoneContent: FC<{ maxSize: number; limit: number }> = ({
   maxSize,
   limit,
 }) => (
@@ -433,9 +434,9 @@ const DropZoneContent: React.FC<{ maxSize: number; limit: number }> = ({
   </>
 )
 
-export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
+export const ImageUploadNode: FC<NodeViewProps> = (props) => {
   const { accept, limit, maxSize } = props.node.attrs
-  const inputRef = React.useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const extension = props.extension
 
   const uploadOptions: UploadOptions = {
@@ -483,7 +484,7 @@ export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
     }
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
     if (!files || files.length === 0) {
       extension.options.onError?.(new Error("No file selected"))
@@ -547,7 +548,7 @@ export const ImageUploadNode: React.FC<NodeViewProps> = (props) => {
         type="file"
         multiple={limit > 1}
         onChange={handleChange}
-        onClick={(e: React.MouseEvent<HTMLInputElement>) => e.stopPropagation()}
+        onClick={(e: MouseEvent<HTMLInputElement>) => e.stopPropagation()}
       />
     </NodeViewWrapper>
   )

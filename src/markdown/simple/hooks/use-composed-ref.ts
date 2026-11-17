@@ -1,11 +1,12 @@
 "use client"
 
-import * as React from "react"
+import { useCallback, useRef } from "react"
+import type { RefObject } from "react"
 
-// basically Exclude<React.ClassAttributes<T>["ref"], string>
+// A React ref with legacy string refs excluded.
 type UserRef<T> =
   | ((instance: T | null) => void)
-  | React.RefObject<T | null>
+  | RefObject<T | null>
   | null
   | undefined
 
@@ -19,12 +20,12 @@ const updateRef = <T>(ref: NonNullable<UserRef<T>>, value: T | null) => {
 }
 
 export const useComposedRef = <T extends HTMLElement>(
-  libRef: React.RefObject<T | null>,
+  libRef: RefObject<T | null>,
   userRef: UserRef<T>
 ) => {
-  const prevUserRef = React.useRef<UserRef<T>>(null)
+  const prevUserRef = useRef<UserRef<T>>(null)
 
-  return React.useCallback(
+  return useCallback(
     (instance: T | null) => {
       if (libRef && "current" in libRef) {
         ;(libRef as { current: T | null }).current = instance

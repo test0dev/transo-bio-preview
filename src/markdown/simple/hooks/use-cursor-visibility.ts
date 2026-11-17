@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useEffect } from "react"
 import type { Editor } from "@tiptap/react"
 import { useWindowSize } from "./use-window-size"
 import { useBodyRect } from "./use-element-rect"
@@ -33,7 +33,7 @@ export function useCursorVisibility({
     useResizeObserver: true,
   })
 
-  React.useEffect(() => {
+  useEffect(() => {
     const ensureCursorVisibility = () => {
       if (!editor) return
 

@@ -1,6 +1,7 @@
 "use client"
 
-import * as React from "react"
+import { cloneElement, createContext, forwardRef, isValidElement, useContext, useMemo, useState, version } from "react"
+import type { ComponentProps, HTMLProps, ReactNode, Ref } from "react"
 import {
   useFloating,
   autoUpdate,
@@ -22,7 +23,7 @@ import {
 import "./tooltip.css"
 
 interface TooltipProviderProps {
-  children: React.ReactNode
+  children: ReactNode
   initialOpen?: boolean
   placement?: Placement
   open?: boolean
@@ -34,26 +35,26 @@ interface TooltipProviderProps {
 }
 
 interface TooltipTriggerProps
-  extends Omit<React.HTMLProps<HTMLElement>, "ref"> {
+  extends Omit<HTMLProps<HTMLElement>, "ref"> {
   asChild?: boolean
-  children: React.ReactNode
+  children: ReactNode
 }
 
 interface TooltipContentProps
-  extends Omit<React.HTMLProps<HTMLDivElement>, "ref"> {
-  children?: React.ReactNode
+  extends Omit<HTMLProps<HTMLDivElement>, "ref"> {
+  children?: ReactNode
   portal?: boolean
-  portalProps?: Omit<React.ComponentProps<typeof FloatingPortal>, "children">
+  portalProps?: Omit<ComponentProps<typeof FloatingPortal>, "children">
 }
 
 interface TooltipContextValue extends UseFloatingReturn<ReferenceType> {
   open: boolean
   setOpen: (open: boolean) => void
   getReferenceProps: (
-    userProps?: React.HTMLProps<HTMLElement>
+    userProps?: HTMLProps<HTMLElement>
   ) => Record<string, unknown>
   getFloatingProps: (
-    userProps?: React.HTMLProps<HTMLDivElement>
+    userProps?: HTMLProps<HTMLDivElement>
   ) => Record<string, unknown>
 }
 
@@ -66,7 +67,7 @@ function useTooltip({
   closeDelay = 0,
 }: Omit<TooltipProviderProps, "children"> = {}) {
   const [uncontrolledOpen, setUncontrolledOpen] =
-    React.useState<boolean>(initialOpen)
+    useState<boolean>(initialOpen)
 
   const open = controlledOpen ?? uncontrolledOpen
   const setOpen = setControlledOpen ?? setUncontrolledOpen
@@ -106,7 +107,7 @@ function useTooltip({
 
   const interactions = useInteractions([hover, focus, dismiss, role])
 
-  return React.useMemo(
+  return useMemo(
     () => ({
       open,
       setOpen,
@@ -117,10 +118,10 @@ function useTooltip({
   )
 }
 
-const TooltipContext = React.createContext<TooltipContextValue | null>(null)
+const TooltipContext = createContext<TooltipContextValue | null>(null)
 
 function useTooltipContext() {
-  const context = React.useContext(TooltipContext)
+  const context = useContext(TooltipContext)
 
   if (context == null) {
     throw new Error("Tooltip components must be wrapped in <TooltipProvider />")
@@ -152,26 +153,26 @@ export function Tooltip({ children, ...props }: TooltipProviderProps) {
   )
 }
 
-export const TooltipTrigger = React.forwardRef<
+export const TooltipTrigger = forwardRef<
   HTMLElement,
   TooltipTriggerProps
 >(function TooltipTrigger({ children, asChild = false, ...props }, propRef) {
   const context = useTooltipContext()
-  const childrenRef = React.isValidElement(children)
-    ? parseInt(React.version, 10) >= 19
+  const childrenRef = isValidElement(children)
+    ? parseInt(version, 10) >= 19
       ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (children as { props: { ref?: React.Ref<any> } }).props.ref
+        (children as { props: { ref?: Ref<any> } }).props.ref
       : // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (children as any).ref
     : undefined
   const ref = useMergeRefs([context.refs.setReference, propRef, childrenRef])
 
-  if (asChild && React.isValidElement(children)) {
+  if (asChild && isValidElement(children)) {
     const dataAttributes = {
       "data-tooltip-state": context.open ? "open" : "closed",
     }
 
-    return React.cloneElement(
+    return cloneElement(
       children,
       context.getReferenceProps({
         ref,
@@ -193,7 +194,7 @@ export const TooltipTrigger = React.forwardRef<
   )
 })
 
-export const TooltipContent = React.forwardRef<
+export const TooltipContent = forwardRef<
   HTMLDivElement,
   TooltipContentProps
 >(function TooltipContent(

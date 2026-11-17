@@ -1,6 +1,7 @@
 "use client"
 
-import * as React from "react"
+import { forwardRef, useCallback } from "react"
+import type { FC, MemoExoticComponent, MouseEvent, ReactElement, SVGProps } from "react"
 
 // --- Lib ---
 import { parseShortcutKeys } from "../../../lib/tiptap-utils"
@@ -23,8 +24,8 @@ import type { ButtonProps } from "../../tiptap-ui-primitive/button"
 import { Button } from "../../tiptap-ui-primitive/button"
 import { Badge } from "../../tiptap-ui-primitive/badge"
 
-type IconProps = React.SVGProps<SVGSVGElement>
-type IconComponent = ({ className, ...props }: IconProps) => React.ReactElement
+type IconProps = SVGProps<SVGSVGElement>
+type IconComponent = ({ className, ...props }: IconProps) => ReactElement
 
 export interface TextAlignButtonProps
   extends Omit<ButtonProps, "type">,
@@ -41,7 +42,7 @@ export interface TextAlignButtonProps
   /**
    * Optional custom icon component to render instead of the default.
    */
-  icon?: React.MemoExoticComponent<IconComponent> | React.FC<IconProps>
+  icon?: MemoExoticComponent<IconComponent> | FC<IconProps>
 }
 
 export function TextAlignShortcutBadge({
@@ -59,7 +60,7 @@ export function TextAlignShortcutBadge({
  *
  * For custom button implementations, use the `useTextAlign` hook instead.
  */
-export const TextAlignButton = React.forwardRef<
+export const TextAlignButton = forwardRef<
   HTMLButtonElement,
   TextAlignButtonProps
 >(
@@ -94,8 +95,8 @@ export const TextAlignButton = React.forwardRef<
       onAligned,
     })
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
         if (event.defaultPrevented) return
         handleTextAlign()

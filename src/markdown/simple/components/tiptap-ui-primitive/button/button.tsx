@@ -1,4 +1,5 @@
-import * as React from "react"
+import { Fragment, forwardRef, useMemo } from "react"
+import type { ButtonHTMLAttributes, ComponentProps, FC, ReactNode } from "react"
 
 // --- Tiptap UI Primitive ---
 import {
@@ -15,14 +16,14 @@ import "./button-group.css"
 import "./button.css"
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  extends ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string
   showTooltip?: boolean
-  tooltip?: React.ReactNode
+  tooltip?: ReactNode
   shortcutKeys?: string
 }
 
-export const ShortcutDisplay: React.FC<{ shortcuts: string[] }> = ({
+export const ShortcutDisplay: FC<{ shortcuts: string[] }> = ({
   shortcuts,
 }) => {
   if (shortcuts.length === 0) return null
@@ -30,16 +31,16 @@ export const ShortcutDisplay: React.FC<{ shortcuts: string[] }> = ({
   return (
     <div>
       {shortcuts.map((key, index) => (
-        <React.Fragment key={index}>
+        <Fragment key={index}>
           {index > 0 && <kbd>+</kbd>}
           <kbd>{key}</kbd>
-        </React.Fragment>
+        </Fragment>
       ))}
     </div>
   )
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       className,
@@ -52,7 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const shortcuts = React.useMemo(
+    const shortcuts = useMemo(
       () => parseShortcutKeys({ shortcutKeys }),
       [shortcutKeys]
     )
@@ -91,9 +92,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
 Button.displayName = "Button"
 
-export const ButtonGroup = React.forwardRef<
+export const ButtonGroup = forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"div"> & {
+  ComponentProps<"div"> & {
     orientation?: "horizontal" | "vertical"
   }
 >(({ className, children, orientation = "vertical", ...props }, ref) => {

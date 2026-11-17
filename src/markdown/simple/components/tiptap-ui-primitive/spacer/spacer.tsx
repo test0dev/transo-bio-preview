@@ -1,10 +1,10 @@
 "use client"
 
-import * as React from "react"
+import type { HTMLAttributes } from "react"
 
 export type SpacerOrientation = "horizontal" | "vertical"
 
-export interface SpacerProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SpacerProps extends HTMLAttributes<HTMLDivElement> {
   orientation?: SpacerOrientation
   size?: string | number
 }

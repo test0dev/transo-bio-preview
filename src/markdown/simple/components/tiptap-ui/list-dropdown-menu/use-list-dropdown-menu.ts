@@ -1,6 +1,7 @@
 "use client"
 
-import * as React from "react"
+import { useEffect, useMemo, useState } from "react"
+import type { ElementType } from "react"
 import type { Editor } from "@tiptap/react"
 
 // --- Hooks ---
@@ -45,7 +46,7 @@ export interface UseListDropdownMenuConfig {
 export interface ListOption {
   label: string
   type: ListType
-  icon: React.ElementType
+  icon: ElementType
 }
 
 export const listOptions: ListOption[] = [
@@ -168,11 +169,11 @@ export function useListDropdownMenu(config?: UseListDropdownMenuConfig) {
   } = config || {}
 
   const { editor } = useTiptapEditor(providedEditor)
-  const [isVisible, setIsVisible] = React.useState(false)
+  const [isVisible, setIsVisible] = useState(false)
 
   const listInSchema = types.some((type) => isNodeInSchema(type, editor))
 
-  const filteredLists = React.useMemo(
+  const filteredLists = useMemo(
     () => getFilteredListOptions(types),
     [types]
   )
@@ -182,7 +183,7 @@ export function useListDropdownMenu(config?: UseListDropdownMenuConfig) {
   const activeType = getActiveListType(editor, types)
   const activeList = filteredLists.find((option) => option.type === activeType)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return
 
     const handleSelectionUpdate = () => {

@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback, useState } from "react"
 import { type Editor } from "@tiptap/react"
 
 // --- Hooks ---
@@ -57,7 +57,7 @@ export function ListDropdownMenu({
   ...props
 }: ListDropdownMenuProps) {
   const { editor } = useTiptapEditor(providedEditor)
-  const [isOpen, setIsOpen] = React.useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   const { filteredLists, canToggle, isActive, isVisible, Icon } =
     useListDropdownMenu({
@@ -66,7 +66,7 @@ export function ListDropdownMenu({
       hideWhenUnavailable,
     })
 
-  const handleOnOpenChange = React.useCallback(
+  const handleOnOpenChange = useCallback(
     (open: boolean) => {
       setIsOpen(open)
       onOpenChange?.(open)

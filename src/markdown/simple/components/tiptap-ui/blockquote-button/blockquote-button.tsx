@@ -1,4 +1,5 @@
-import * as React from "react"
+import { forwardRef, useCallback } from "react"
+import type { MouseEvent } from "react"
 
 // --- Tiptap UI ---
 import type { UseBlockquoteConfig } from "./"
@@ -45,7 +46,7 @@ export function BlockquoteShortcutBadge({
  *
  * For custom button implementations, use the `useBlockquote` hook instead.
  */
-export const BlockquoteButton = React.forwardRef<
+export const BlockquoteButton = forwardRef<
   HTMLButtonElement,
   BlockquoteButtonProps
 >(
@@ -77,8 +78,8 @@ export const BlockquoteButton = React.forwardRef<
       onToggled,
     })
 
-    const handleClick = React.useCallback(
-      (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
         if (event.defaultPrevented) return
         handleToggle()

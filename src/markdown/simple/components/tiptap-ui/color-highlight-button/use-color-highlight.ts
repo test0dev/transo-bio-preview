@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import { useCallback, useEffect, useState } from "react"
 import { type Editor } from "@tiptap/react"
 import { useHotkeys } from "react-hotkeys-hook"
 
@@ -160,11 +160,11 @@ export function useColorHighlight(config: UseColorHighlightConfig) {
 
   const { editor } = useTiptapEditor(providedEditor)
   const isMobile = useIsMobile()
-  const [isVisible, setIsVisible] = React.useState<boolean>(true)
+  const [isVisible, setIsVisible] = useState<boolean>(true)
   const canColorHighlightState = canColorHighlight(editor)
   const isActive = isColorHighlightActive(editor, highlightColor)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return
 
     const handleSelectionUpdate = () => {
@@ -180,7 +180,7 @@ export function useColorHighlight(config: UseColorHighlightConfig) {
     }
   }, [editor, hideWhenUnavailable])
 
-  const handleColorHighlight = React.useCallback(() => {
+  const handleColorHighlight = useCallback(() => {
     if (!editor || !canColorHighlightState || !highlightColor || !label)
       return false
 
@@ -208,7 +208,7 @@ export function useColorHighlight(config: UseColorHighlightConfig) {
     return true
   }, [canColorHighlightState, highlightColor, editor, label, onApplied])
 
-  const handleRemoveHighlight = React.useCallback(() => {
+  const handleRemoveHighlight = useCallback(() => {
     const success = removeHighlight(editor)
     if (success) {
       onApplied?.({ color: "", label: "Remove highlight" })

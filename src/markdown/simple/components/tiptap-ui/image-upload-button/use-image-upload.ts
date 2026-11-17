@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useHotkeys } from "react-hotkeys-hook"
 import { type Editor } from "@tiptap/react"
 
@@ -144,11 +144,11 @@ export function useImageUpload(config?: UseImageUploadConfig) {
 
   const { editor } = useTiptapEditor(providedEditor)
   const isMobile = useIsMobile()
-  const [isVisible, setIsVisible] = React.useState<boolean>(true)
+  const [isVisible, setIsVisible] = useState<boolean>(true)
   const canInsert = canInsertImage(editor)
   const isActive = isImageActive(editor)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return
 
     const handleSelectionUpdate = () => {
@@ -164,7 +164,7 @@ export function useImageUpload(config?: UseImageUploadConfig) {
     }
   }, [editor, hideWhenUnavailable])
 
-  const handleImage = React.useCallback(() => {
+  const handleImage = useCallback(() => {
     if (!editor) return false
 
     const success = insertImage(editor)

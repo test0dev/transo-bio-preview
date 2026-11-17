@@ -1,4 +1,4 @@
-import * as React from "react"
+import { forwardRef, useMemo, useRef, useState } from "react"
 import { type Editor } from "@tiptap/react"
 
 // --- Hooks ---
@@ -61,7 +61,7 @@ export interface ColorHighlightPopoverProps
   colors?: HighlightColor[]
 }
 
-export const ColorHighlightPopoverButton = React.forwardRef<
+export const ColorHighlightPopoverButton = forwardRef<
   HTMLButtonElement,
   ButtonProps
 >(({ className, children, ...props }, ref) => (
@@ -95,9 +95,9 @@ export function ColorHighlightPopoverContent({
 }: ColorHighlightPopoverContentProps) {
   const { handleRemoveHighlight } = useColorHighlight({ editor })
   const isMobile = useIsMobile()
-  const containerRef = React.useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  const menuItems = React.useMemo(
+  const menuItems = useMemo(
     () => [...colors, { label: "Remove highlight", value: "none" }],
     [colors]
   )
@@ -174,7 +174,7 @@ export function ColorHighlightPopover({
   ...props
 }: ColorHighlightPopoverProps) {
   const { editor } = useTiptapEditor(providedEditor)
-  const [isOpen, setIsOpen] = React.useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const { isVisible, canColorHighlight, isActive, label, Icon } =
     useColorHighlight({
       editor,

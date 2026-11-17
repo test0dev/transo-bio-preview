@@ -1,16 +1,17 @@
-import * as React from "react"
+import { forwardRef } from "react"
+import type { HTMLAttributes } from "react"
 import "./badge-colors.css"
 import "./badge-group.css"
 import "./badge.css"
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface BadgeProps extends HTMLAttributes<HTMLDivElement> {
   variant?: "ghost" | "white" | "gray" | "green" | "default"
   size?: "default" | "small"
   appearance?: "default" | "subdued" | "emphasized"
   trimText?: boolean
 }
 
-export const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
+export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
   (
     {
       variant,
