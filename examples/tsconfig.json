@@ -11,6 +11,8 @@
     "paths": {
       "@transo/transo-bio-preview/csv": ["../src/csv/index.ts"],
       "@transo/transo-bio-preview/pdb": ["../src/pdb/index.ts"],
+      "@transo/transo-bio-preview/markdown": ["../src/markdown/index.ts"],
+      "@tiptap/*": ["./node_modules/@tiptap/*"],
       "@rdkit/rdkit": ["./node_modules/@rdkit/rdkit/dist/RDKit_minimal.d.ts"],
       "@testing-library/react": ["./node_modules/@testing-library/react"],
       "papaparse": ["./node_modules/@types/papaparse"],

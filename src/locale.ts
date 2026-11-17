@@ -1,6 +1,10 @@
 /** English labels shared by standalone examples and the DSH adapter. */
 export const en = {
-  moleculeTitle: 'Molecules', proteinTitle: 'Protein structure',
+  moleculeTitle: 'Molecules', proteinTitle: 'Protein structure', markdownTitle: 'Markdown editor',
+  markdownEditor: 'Markdown editor', bodyText: 'Body text', heading1: 'Heading 1', heading2: 'Heading 2', heading3: 'Heading 3',
+  bold: 'Bold', italic: 'Italic', strike: 'Strikethrough', bulletList: 'Bullet list', numberedList: 'Numbered list', checklist: 'Checklist',
+  markdownLink: 'Link', markdownImage: 'Image', moreBlocks: 'More blocks', quote: 'Quote', codeBlock: 'Code block', horizontalRule: 'Horizontal rule',
+  linkUrl: 'Link address', imageUrl: 'Image address', markdownInsert: 'Insert', markdownCancel: 'Cancel', markdownPlaceholder: 'Start writing…',
   molecule: 'Molecule', table: 'Table', grid: 'Grid', structureColumn: 'Structure column', structures: 'Structures', columns: 'columns', none: 'None', header: 'First row is header',
   attributes: 'Grid attributes', empty: 'The CSV file is empty.', invalid: 'The CSV file is malformed.',
   tooLarge: 'The CSV file exceeds the supported limit.', noStructure: 'No structure column found.',
@@ -40,7 +44,11 @@ export const en = {
 export type BioExplorerLabels = { readonly [K in keyof typeof en]: string }
 /** Chinese viewer labels. */
 export const zh: BioExplorerLabels = {
-  moleculeTitle: '分子', proteinTitle: '蛋白质结构',
+  moleculeTitle: '分子', proteinTitle: '蛋白质结构', markdownTitle: 'Markdown 编辑器',
+  markdownEditor: 'Markdown 编辑器', bodyText: '正文', heading1: '标题 1', heading2: '标题 2', heading3: '标题 3',
+  bold: '粗体', italic: '斜体', strike: '删除线', bulletList: '无序列表', numberedList: '有序列表', checklist: '待办列表',
+  markdownLink: '链接', markdownImage: '图片', moreBlocks: '更多', quote: '引用', codeBlock: '代码块', horizontalRule: '分隔线',
+  linkUrl: '链接地址', imageUrl: '图片地址', markdownInsert: '插入', markdownCancel: '取消', markdownPlaceholder: '开始输入…',
   molecule: '分子', table: '表格', grid: '网格', structureColumn: '结构列', structures: '结构', columns: '列', none: '无', header: '首行是表头',
   attributes: '网格属性', empty: 'CSV 文件为空。', invalid: 'CSV 文件格式错误。',
   tooLarge: 'CSV 文件超出支持的限制。', noStructure: '未找到结构列。',

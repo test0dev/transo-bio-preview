@@ -11,6 +11,7 @@ import { en, zh, type BioExplorerLabels } from '../locale.ts'
 
 const molecule = '@transo/transo-bio-preview/molecule'
 const protein = '@transo/transo-bio-preview/protein'
+const markdown = '@transo/transo-bio-preview/markdown'
 const namespace = 'transoBioExplorer'
 const dictionaries = { en, zh }
 type Key = keyof typeof dictionaries.en
@@ -22,21 +23,25 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 const MoleculeTable = lazy(async () => ({ default: (await import('../molecule/MoleculeTable.tsx')).MoleculeTable }))
 const ProteinViewer = lazy(async () => ({ default: (await import('../protein/ProteinViewer.tsx')).ProteinViewer }))
 const ProteinEditor = lazy(async () => ({ default: (await import('../protein/ProteinViewer.tsx')).ProteinEditor }))
+const MarkdownEditor = lazy(async () => ({ default: (await import('../markdown/MarkdownEditor.tsx')).MarkdownEditor }))
 
 type Props = DocumentPreviewProps & PropsLocale<'transoBioExplorer'>
-function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pdb' }) {
+function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pdb' | 'markdown' }) {
   if (content.kind !== 'bytes') return null
   const labels = Object.fromEntries((Object.keys(en) as Array<keyof BioExplorerLabels>).map(key => [key, t(key)])) as BioExplorerLabels
-  const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'pdb' && content.editor !== undefined }).decode(content.data)
+  const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'markdown' || (kind === 'pdb' && content.editor !== undefined) }).decode(content.data)
   const fileName = decodeURIComponent(resourceAddress.split('/').at(-1) ?? resourceAddress)
   return <Suspense fallback={<p>{labels.loading}</p>}>
-    {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : content.editor === undefined
+    {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : kind === 'markdown'
+      ? <MarkdownEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />
+      : content.editor === undefined
       ? <ProteinViewer text={text} fileName={fileName} labels={labels} />
       : <ProteinEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />}
   </Suspense>
 }
 function MoleculeBody(props: Props) { return <Body {...props} kind="csv" /> }
 function ProteinBody(props: Props) { return <Body {...props} kind="pdb" /> }
+function MarkdownBody(props: Props) { return <Body {...props} kind="markdown" /> }
 
 /** Required client registries. */
 export const inject = ['slots', 'locale', 'documentPreviews']
@@ -49,6 +54,8 @@ export function apply(ctx: Context): void {
     return hasSmilesColumn(text) || interactionStructures(parseCsv(text)).length > 0
   } }))
   ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete', editText: true }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: markdown, extensions: ['md', 'markdown'], priority: 'extension', title: () => t('markdownTitle'), loading: 'bytes-complete', editText: true }))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: molecule, locale: namespace }, MoleculeBody)))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: protein, locale: namespace }, ProteinBody)))
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: markdown, locale: namespace }, MarkdownBody)))
 }

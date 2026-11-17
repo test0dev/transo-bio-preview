@@ -23,6 +23,7 @@ import * as bioExplorer from '../../src/client/index.ts'
 const SLOT = 'sidebar.right.tab.document'
 const MOLECULE = '@transo/transo-bio-preview/molecule'
 const PROTEIN = '@transo/transo-bio-preview/protein'
+const MARKDOWN = '@transo/transo-bio-preview/markdown'
 const EXCEL = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/excel'
 const NS = 'transoBioExplorer'
 let runtime: SlotTestRuntime | undefined
@@ -94,6 +95,8 @@ describe('Bio Explorer Loader composition', () => {
     expect(h.previews.candidates('suffix.csv', new TextEncoder().encode('ID,product-SMILES\na,CCO')).map(item => item.id)).toEqual([MOLECULE, EXCEL])
     expect(h.previews.candidates('structure.pdb').map(item => item.id)).toEqual([PROTEIN])
     expect(h.previews.candidates('structure.pdb')[0]?.editText).toBe(true)
+    expect(h.previews.candidates('notes.md').map(item => item.id)).toEqual([MARKDOWN])
+    expect(h.previews.candidates('notes.markdown')[0]).toMatchObject({ loading: 'bytes-complete', editText: true, priority: 'extension' })
     const body = h.rt.renderSlot(SLOT, h.owner(text), { entryKey: MOLECULE, session: h.session, hookContext })
     expect(await body.view.findByText('12.00')).toBeDefined()
     expect(body.view.getByText('Empty structure')).toBeDefined()
@@ -127,21 +130,26 @@ describe('Bio Explorer Loader composition', () => {
     expect(definition?.title()).toBe('Molecules')
     await act(async () => { h.locale.setLocale('zh') })
     expect(definition?.title()).toBe('分子')
-    expect(h.rt.slots.entries(SLOT).map(entry => entry.options.key)).toEqual([MOLECULE, PROTEIN, EXCEL])
+    expect(h.rt.slots.entries(SLOT).map(entry => entry.options.key)).toEqual([MOLECULE, PROTEIN, MARKDOWN, EXCEL])
+    const builtin = h.previews.register({ id: 'builtin-markdown', extensions: ['md', 'markdown'], priority: 'builtin', title: () => 'Markdown', loading: 'text-pages' })
+    expect(h.previews.candidates('notes.md').map(item => item.id)).toEqual([MARKDOWN, 'builtin-markdown'])
     await act(async () => { await tearDownEntryFiber(h.feature) })
     expect(h.previews.candidates('compounds.csv', new TextEncoder().encode('SMILES\nCC')).map(item => item.id)).toEqual([EXCEL])
     expect(h.previews.candidates('structure.pdb')).toEqual([])
+    expect(h.previews.candidates('notes.md').map(item => item.id)).toEqual(['builtin-markdown'])
+    builtin()
     expect(h.rt.slots.entries(SLOT).map(entry => entry.options.key)).toEqual([EXCEL])
     expect(h.locale.bind(NS)('moleculeTitle')).toBe('moleculeTitle')
     expect(h.locale.bind(NS)('proteinTitle')).toBe('proteinTitle')
+    expect(h.locale.bind(NS)('markdownTitle')).toBe('markdownTitle')
     await act(async () => { await h.feature.refresh(); await h.rt.ctx.loader.await() })
     expect(h.feature.fiber?.state).toBe(FiberState.ACTIVE)
-    expect(h.previews.getSnapshot().map(item => item.id).sort()).toEqual([MOLECULE, PROTEIN, EXCEL].sort())
-    expect(h.rt.slots.entries(SLOT).map(entry => entry.options.key).sort()).toEqual([MOLECULE, PROTEIN, EXCEL].sort())
+    expect(h.previews.getSnapshot().map(item => item.id).sort()).toEqual([MOLECULE, PROTEIN, MARKDOWN, EXCEL].sort())
+    expect(h.rt.slots.entries(SLOT).map(entry => entry.options.key).sort()).toEqual([MOLECULE, PROTEIN, MARKDOWN, EXCEL].sort())
     expect(h.locale.bind(NS)('moleculeTitle')).toBe('分子')
     await act(async () => { h.rt.root.release() })
     expect(h.rt.slots.entries(SLOT)).toEqual([])
     await h.declare()
-    expect(h.rt.slots.entries(SLOT)).toHaveLength(3)
+    expect(h.rt.slots.entries(SLOT)).toHaveLength(4)
   })
 })

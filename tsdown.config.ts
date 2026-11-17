@@ -36,6 +36,7 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
   const viewers = [
     { name: 'MoleculeTable', source: 'molecule/MoleculeTable' },
     { name: 'ProteinViewer', source: 'protein/ProteinViewer' },
+    { name: 'MarkdownEditor', source: 'markdown/MarkdownEditor' },
   ]
   const proteinImport = /import\(['"]\.\.\/protein\/ProteinViewer\.(?:tsx|js)['"]\)/gu
   const interactionImport = (standalone: boolean): NonNullable<UserConfig['plugins']>[number] => ({
@@ -68,7 +69,7 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
   const primary = { ...config, plugins: [standaloneViewers, interactionImport(false), assets, config.plugins] }
   const emitted = options.env?.DSH_BUILD_FACE === 'client'
   const standalonePlugins = config.plugins?.filter(plugin => !plugin || typeof plugin !== 'object' || !('name' in plugin) || plugin.name !== 'dsh-client-async-chunk-require')
-  const publicModules = ['csv', 'pdb'].map(module => ({
+  const publicModules = ['csv', 'pdb', 'markdown'].map(module => ({
     ...config,
     name: `@transo/transo-bio-preview/${module}`,
     entry: { [module]: `${emitted ? 'lib/types' : 'src'}/${module}/index.${emitted ? 'js' : 'ts'}` },
