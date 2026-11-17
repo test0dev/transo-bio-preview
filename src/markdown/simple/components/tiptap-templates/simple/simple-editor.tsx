@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { EditorContent, EditorContext, useEditor } from "@tiptap/react"
 
 // --- Tiptap Core Extensions ---
@@ -15,15 +15,6 @@ import { Superscript } from "@tiptap/extension-superscript"
 import { Selection } from "@tiptap/extensions"
 import { Markdown } from "@tiptap/markdown"
 
-// --- UI Primitives ---
-import { Button } from "../../tiptap-ui-primitive/button"
-import { Spacer } from "../../tiptap-ui-primitive/spacer"
-import {
-  Toolbar,
-  ToolbarGroup,
-  ToolbarSeparator,
-} from "../../tiptap-ui-primitive/toolbar"
-
 // --- Tiptap Node ---
 import { ImageUploadNode } from "../../tiptap-node/image-upload-node/image-upload-node-extension"
 import { HorizontalRule } from "../../tiptap-node/horizontal-rule-node/horizontal-rule-node-extension"
@@ -35,38 +26,8 @@ import "../../tiptap-node/image-node/image-node.css"
 import "../../tiptap-node/heading-node/heading-node.css"
 import "../../tiptap-node/paragraph-node/paragraph-node.css"
 
-// --- Tiptap UI ---
-import { HeadingDropdownMenu } from "../../tiptap-ui/heading-dropdown-menu"
-import { ImageUploadButton } from "../../tiptap-ui/image-upload-button"
-import { ListDropdownMenu } from "../../tiptap-ui/list-dropdown-menu"
-import { BlockquoteButton } from "../../tiptap-ui/blockquote-button"
-import { CodeBlockButton } from "../../tiptap-ui/code-block-button"
-import {
-  ColorHighlightPopover,
-  ColorHighlightPopoverContent,
-  ColorHighlightPopoverButton,
-} from "../../tiptap-ui/color-highlight-popover"
-import {
-  LinkPopover,
-  LinkContent,
-  LinkButton,
-} from "../../tiptap-ui/link-popover"
-import { MarkButton } from "../../tiptap-ui/mark-button"
-import { TextAlignButton } from "../../tiptap-ui/text-align-button"
-import { UndoRedoButton } from "../../tiptap-ui/undo-redo-button"
-
-// --- Icons ---
-import { ArrowLeftIcon } from "../../tiptap-icons/arrow-left-icon"
-import { HighlighterIcon } from "../../tiptap-icons/highlighter-icon"
-import { LinkIcon } from "../../tiptap-icons/link-icon"
-
-// --- Hooks ---
-import { useIsMobile } from "../../../hooks/use-mobile"
-import { useWindowSize } from "../../../hooks/use-window-size"
-import { useCursorVisibility } from "../../../hooks/use-cursor-visibility"
-
-// --- Components ---
-import { ThemeToggle } from "./theme-toggle"
+import { MarkdownToolbar } from "./markdown-toolbar"
+import { useEditorTheme } from "./theme-toggle"
 
 // --- Lib ---
 import { handleImageUpload, MAX_FILE_SIZE } from "../../../lib/tiptap-utils"
@@ -84,121 +45,8 @@ export interface SimpleEditorProps {
   readonly onHold?: (pending: boolean) => void
 }
 
-const MainToolbarContent = ({
-  onHighlighterClick,
-  onLinkClick,
-  isMobile,
-}: {
-  onHighlighterClick: () => void
-  onLinkClick: () => void
-  isMobile: boolean
-}) => {
-  return (
-    <>
-      <Spacer />
-
-      <ToolbarGroup>
-        <UndoRedoButton action="undo" />
-        <UndoRedoButton action="redo" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <HeadingDropdownMenu levels={[1, 2, 3, 4]} portal={isMobile} />
-        <ListDropdownMenu
-          types={["bulletList", "orderedList", "taskList"]}
-          portal={isMobile}
-        />
-        <BlockquoteButton />
-        <CodeBlockButton />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <MarkButton type="bold" />
-        <MarkButton type="italic" />
-        <MarkButton type="strike" />
-        <MarkButton type="code" />
-        <MarkButton type="underline" />
-        {!isMobile ? (
-          <ColorHighlightPopover />
-        ) : (
-          <ColorHighlightPopoverButton onClick={onHighlighterClick} />
-        )}
-        {!isMobile ? <LinkPopover /> : <LinkButton onClick={onLinkClick} />}
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <MarkButton type="superscript" />
-        <MarkButton type="subscript" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <TextAlignButton align="left" />
-        <TextAlignButton align="center" />
-        <TextAlignButton align="right" />
-        <TextAlignButton align="justify" />
-      </ToolbarGroup>
-
-      <ToolbarSeparator />
-
-      <ToolbarGroup>
-        <ImageUploadButton text="Add" />
-      </ToolbarGroup>
-
-      <Spacer />
-
-      {isMobile && <ToolbarSeparator />}
-
-      <ToolbarGroup>
-        <ThemeToggle />
-      </ToolbarGroup>
-    </>
-  )
-}
-
-const MobileToolbarContent = ({
-  type,
-  onBack,
-}: {
-  type: "highlighter" | "link"
-  onBack: () => void
-}) => (
-  <>
-    <ToolbarGroup>
-      <Button data-style="ghost" onClick={onBack}>
-        <ArrowLeftIcon className="tiptap-button-icon" />
-        {type === "highlighter" ? (
-          <HighlighterIcon className="tiptap-button-icon" />
-        ) : (
-          <LinkIcon className="tiptap-button-icon" />
-        )}
-      </Button>
-    </ToolbarGroup>
-
-    <ToolbarSeparator />
-
-    {type === "highlighter" ? (
-      <ColorHighlightPopoverContent />
-    ) : (
-      <LinkContent />
-    )}
-  </>
-)
-
 export function SimpleEditor({ content, editable = true, ariaLabel = "Main content area, start typing to enter text.", onChange, onHold }: SimpleEditorProps) {
-  const isMobile = useIsMobile()
-  const { height } = useWindowSize()
-  const [mobileView, setMobileView] = useState<
-    "main" | "highlighter" | "link"
-  >("main")
-  const toolbarRef = useRef<HTMLDivElement>(null)
+  const [dark, setDark] = useEditorTheme()
   const sourceRef = useRef(content)
   const changeRef = useRef(onChange)
   const holdRef = useRef(onHold)
@@ -267,44 +115,10 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
     sourceRef.current = editor.getMarkdown()
   }, [content, editor])
 
-  const rect = useCursorVisibility({
-    editor,
-    overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
-  })
-
-  useEffect(() => {
-    if (!isMobile && mobileView !== "main") {
-      setMobileView("main")
-    }
-  }, [isMobile, mobileView])
-
   return (
-    <div className="simple-editor-wrapper">
+    <div className={dark ? "simple-editor-wrapper dark" : "simple-editor-wrapper"}>
       <EditorContext.Provider value={{ editor }}>
-        <Toolbar
-          ref={toolbarRef}
-          style={{
-            ...(isMobile
-              ? {
-                  bottom: `calc(100% - ${height - rect.y}px)`,
-                }
-              : {}),
-          }}
-        >
-          {mobileView === "main" ? (
-            <MainToolbarContent
-              onHighlighterClick={() => setMobileView("highlighter")}
-              onLinkClick={() => setMobileView("link")}
-              isMobile={isMobile}
-            />
-          ) : (
-            <MobileToolbarContent
-              type={mobileView === "highlighter" ? "highlighter" : "link"}
-              onBack={() => setMobileView("main")}
-            />
-          )}
-        </Toolbar>
-
+        <MarkdownToolbar dark={dark} onToggleTheme={() => setDark(current => !current)} />
         <EditorContent
           editor={editor}
           role="presentation"

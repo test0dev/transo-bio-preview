@@ -53,9 +53,102 @@ body,
 }
 
 .simple-editor-wrapper {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   overflow: auto;
+}
+
+/* Toolbar dimensions adapted from Orca (MIT). See licenses/Orca.txt. */
+.simple-editor-toolbar.tiptap-toolbar[data-variant="fixed"] {
+  --toolbar-divider: var(--tt-border-color);
+  position: sticky;
+  inset: 0 0 auto;
+  min-height: 40px;
+  height: auto;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 -1px 0 var(--toolbar-divider);
+  background: #f8f8f8;
+  overflow: visible;
+}
+
+.dark .simple-editor-toolbar.tiptap-toolbar[data-variant="fixed"] {
+  background: #101010;
+}
+
+.simple-editor-toolbar-actions {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.simple-editor-toolbar .tiptap-toolbar-group {
+  flex: none;
+  gap: 2px;
+}
+
+.simple-editor-toolbar .tiptap-separator {
+  height: 18px;
+  background: var(--toolbar-divider);
+}
+
+.simple-editor-toolbar-theme {
+  border-inline-start: 1px solid var(--toolbar-divider);
+  padding-inline: 6px;
+}
+
+.simple-editor-toolbar .tiptap-button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.simple-editor-toolbar .tiptap-button:focus-visible {
+  outline: 2px solid var(--tt-cursor-color);
+  outline-offset: -2px;
+}
+
+.simple-editor-toolbar-symbol {
+  font: 600 16px / 1 system-ui, sans-serif;
+}
+
+.simple-editor-toolbar-menu {
+  min-width: 148px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--tt-border-color);
+  border-radius: 8px;
+  background: var(--tt-card-bg-color);
+  color: var(--tt-gray-light-900);
+  box-shadow: var(--tt-shadow-elevated-md);
+  font: 13px / 1.4 system-ui, sans-serif;
+}
+
+.simple-editor-toolbar-menu.dark {
+  color: var(--tt-gray-dark-900);
+}
+
+.simple-editor-toolbar-menu [role="menuitem"] {
+  padding: 5px 9px;
+  border-radius: 4px;
+  outline: none;
+  cursor: default;
+}
+
+.simple-editor-toolbar-menu [data-highlighted] {
+  background: var(--tt-border-color-tint);
+}
+
+.simple-editor-toolbar-menu [data-disabled] {
+  opacity: 0.45;
 }
 
 .simple-editor-content {

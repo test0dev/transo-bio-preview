@@ -11,7 +11,7 @@ describe('Markdown editor', () => {
   it('renders the complete Markdown file and the document toolbar', () => {
     const view = render(<MarkdownEditor text={'# Safety\n\nExperimental status'} fileName="notes.md" labels={en} edit={vi.fn()} />)
     expect(view.getByRole('heading', { name: 'Safety' })).toBeDefined()
-    expect(view.getByRole('button', { name: 'Format text as heading' })).toBeDefined()
+    expect(view.getByRole('button', { name: 'Heading 1' })).toBeDefined()
     expect(view.getByRole('button', { name: 'Bold' })).toBeDefined()
     expect(view.getByRole('button', { name: 'Add image' })).toBeDefined()
     expect(view.getByRole('toolbar')).toBeDefined()

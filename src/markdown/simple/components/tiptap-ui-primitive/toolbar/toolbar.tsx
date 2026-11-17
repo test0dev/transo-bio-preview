@@ -1,10 +1,8 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react"
-import type { HTMLAttributes, RefObject } from "react"
+import { forwardRef } from "react"
+import type { HTMLAttributes, KeyboardEvent } from "react"
 import { Separator } from "../separator"
 import "./toolbar.css"
 import { cn } from "../../../lib/tiptap-utils"
-import { useMenuNavigation } from "../../../hooks/use-menu-navigation"
-import { useComposedRef } from "../../../hooks/use-composed-ref"
 
 type BaseProps = HTMLAttributes<HTMLDivElement>
 
@@ -12,82 +10,32 @@ interface ToolbarProps extends BaseProps {
   variant?: "floating" | "fixed"
 }
 
-const useToolbarNavigation = (
-  toolbarRef: RefObject<HTMLDivElement | null>
-) => {
-  const [items, setItems] = useState<HTMLElement[]>([])
+function navigateToolbar(event: KeyboardEvent<HTMLDivElement>) {
+  const { currentTarget, target, key } = event
+  if (event.defaultPrevented || !(target instanceof HTMLButtonElement) || !currentTarget.contains(target)) return
+  if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return
 
-  const collectItems = useCallback(() => {
-    if (!toolbarRef.current) return []
-    return Array.from(
-      toolbarRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [role="button"]:not([disabled]), [tabindex="0"]:not([disabled])'
-      )
-    )
-  }, [toolbarRef])
+  const buttons = Array.from(currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"))
+  const current = buttons.indexOf(target)
+  if (current === -1) return
 
-  useEffect(() => {
-    const toolbar = toolbarRef.current
-    if (!toolbar) return
-
-    const updateItems = () => setItems(collectItems())
-
-    updateItems()
-    const observer = new MutationObserver(updateItems)
-    observer.observe(toolbar, { childList: true, subtree: true })
-
-    return () => observer.disconnect()
-  }, [collectItems, toolbarRef])
-
-  const { selectedIndex } = useMenuNavigation<HTMLElement>({
-    containerRef: toolbarRef,
-    items,
-    orientation: "horizontal",
-    onSelect: (el) => el.click(),
-    autoSelectFirstItem: false,
-  })
-
-  useEffect(() => {
-    const toolbar = toolbarRef.current
-    if (!toolbar) return
-
-    const handleFocus = (e: FocusEvent) => {
-      const target = e.target as HTMLElement
-      if (toolbar.contains(target))
-        target.setAttribute("data-focus-visible", "true")
-    }
-
-    const handleBlur = (e: FocusEvent) => {
-      const target = e.target as HTMLElement
-      if (toolbar.contains(target)) target.removeAttribute("data-focus-visible")
-    }
-
-    toolbar.addEventListener("focus", handleFocus, true)
-    toolbar.addEventListener("blur", handleBlur, true)
-
-    return () => {
-      toolbar.removeEventListener("focus", handleFocus, true)
-      toolbar.removeEventListener("blur", handleBlur, true)
-    }
-  }, [toolbarRef])
-
-  useEffect(() => {
-    if (selectedIndex !== undefined && items[selectedIndex]) {
-      items[selectedIndex].focus()
-    }
-  }, [selectedIndex, items])
+  const next = key === "Home" ? 0
+    : key === "End" ? buttons.length - 1
+    : (current + (key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length
+  event.preventDefault()
+  buttons[next]?.focus()
 }
 
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
-  ({ children, className, variant = "fixed", ...props }, ref) => {
-    const toolbarRef = useRef<HTMLDivElement>(null)
-    const composedRef = useComposedRef(toolbarRef, ref)
-    useToolbarNavigation(toolbarRef)
-
+  ({ children, className, onKeyDown, variant = "fixed", ...props }, ref) => {
     return (
       <div
-        ref={composedRef}
+        ref={ref}
         role="toolbar"
+        onKeyDown={event => {
+          onKeyDown?.(event)
+          navigateToolbar(event)
+        }}
         aria-label="toolbar"
         data-variant={variant}
         className={cn("tiptap-toolbar", className)}
