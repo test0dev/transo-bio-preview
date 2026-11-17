@@ -7,6 +7,7 @@ const ProteinEditor = lazy(async () => ({ default: (await import('@transo/transo
 const MarkdownEditor = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/markdown')).MarkdownEditor }))
 import { loadPublicStructure, type StructureLoader } from '../src/csv/interactions.ts'
 import { en } from '../src/locale.ts'
+import { MarkdownPreview } from './MarkdownPreview.tsx'
 import './style.css'
 
 const localStructure: StructureLoader = async (accession, signal) => {
@@ -56,17 +57,37 @@ function App() {
       setError(false)
     }).catch(() => { if (request.current === revision) setError(true) })
   }
-  return <main><header><h1>Transo Bio Preview</h1><nav><a href="/examples">{en.examples}</a> <a href="/examples/molecules/atorvastatin">{en.molecules}</a> <a href="/examples/protein">{en.protein}</a> <a href="/examples/interactions/urat1">{en.interactions}</a> <a href="/examples/protein/urat1">URAT1 PDB</a> <a href="/examples/markdown">{en.markdownTitle}</a></nav></header>
-    <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.md,.markdown" onChange={event => openFile(event.target.files?.[0])} /></label>
+  const path = window.location.pathname
+  const tab = path.startsWith('/examples/protein') ? 'pdb'
+    : path.startsWith('/examples/molecules') ? 'molecules'
+    : path.startsWith('/examples/interactions') ? 'interactions'
+    : path.startsWith('/examples/markdown') ? 'markdown' : undefined
+  const markdownText = markdownDraft?.text ?? source?.text
+  return <main>
+    <header><h1>Transo Bio Preview</h1></header>
+    <nav className="tabs" aria-label={en.examples}>
+      <a href="/examples/molecules/atorvastatin" aria-current={tab === 'molecules' ? 'page' : undefined}>{en.molecules}</a>
+      <a href="/examples/protein" aria-current={tab === 'pdb' ? 'page' : undefined}>{en.protein}</a>
+      <a href="/examples/interactions/urat1" aria-current={tab === 'interactions' ? 'page' : undefined}>{en.interactions}</a>
+      <a href="/examples/markdown" aria-current={tab === 'markdown' ? 'page' : undefined}>{en.markdownTitle}</a>
+    </nav>
+    {tab === 'pdb' && <nav className="options" aria-label={en.protein}>
+      <a href="/examples/protein" aria-current={path === '/examples/protein' ? 'page' : undefined}>1UBQ</a>
+      <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1</a>
+    </nav>}
+    {tab !== 'markdown' && <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb" onChange={event => openFile(event.target.files?.[0])} /></label>
     {error && <p role="alert">{en.fileError}</p>}
     {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>}
     {source?.kind === 'pdb' && draft?.validText !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(draft.validText)}`} download={source.name}>{en.downloadEdited}</a>}
-    </div>
+    </div>}
     {source?.kind === 'pdb' && <p className="fileNotice">{en.editLocalNotice}</p>}
     {source !== undefined && <>
-      <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} loadStructure={window.location.pathname === '/examples/interactions/urat1' ? localStructure : undefined} /> : source.kind === 'markdown' ? <MarkdownEditor
-        key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={markdownDraft}
-        edit={(next, valid) => setMarkdownDraft({ text: next, validText: valid ? next : markdownDraft?.validText, status: valid ? 'local' : 'invalid', writing: false })} /> : <ProteinEditor
+      <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} loadStructure={path === '/examples/interactions/urat1' ? localStructure : undefined} /> : source.kind === 'markdown' && markdownText !== undefined ? <div className="markdownSplit">
+        <section className="markdownPane"><h2>{en.markdownEditor}</h2><MarkdownEditor
+          key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={markdownDraft}
+          edit={(next, valid) => setMarkdownDraft({ text: next, validText: valid ? next : markdownDraft?.validText, status: valid ? 'local' : 'invalid', writing: false })} /></section>
+        <section className="markdownPane"><h2>Preview</h2><MarkdownPreview text={markdownText} /></section>
+      </div> : <ProteinEditor
         key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={draft}
         edit={(next, valid) => setDraft(previous => ({ text: next, validText: valid ? next : previous?.validText, status: valid ? 'local' : 'invalid', writing: false }))} />}</Suspense></>}
   </main>
