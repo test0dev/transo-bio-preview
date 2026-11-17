@@ -17,7 +17,11 @@ export default defineConfig({
       return { code: output.code, map: output.map }
     },
   }],
-  optimizeDeps: { exclude: ['3dmol', '3dmol/build/3Dmol-min.js?raw'] },
+  optimizeDeps: {
+    exclude: ['3dmol', '3dmol/build/3Dmol-min.js?raw'],
+    // Standalone checkout has no Harness tsconfig.base.client.json. Giving the scanner JSX here skips that extends lookup.
+    esbuildOptions: { tsconfigRaw: { compilerOptions: { jsx: 'react-jsx' } } },
+  },
   publicDir: 'examples/public', assetsInclude: ['**/*.wasm'],
   resolve: { alias: [
     { find: '@transo/transo-bio-preview/csv', replacement: fileURLToPath(new URL('../src/csv/index.ts', import.meta.url)) },
