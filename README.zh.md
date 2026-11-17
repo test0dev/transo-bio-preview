@@ -51,17 +51,17 @@ DSH 中可写的工作区 PDB 在模型下方默认打开原子表标签页。�
 独立示例需要 Node.js，在 `examples/` 下运行：
 
 ```sh
-npm ci
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
-访问 Vite 服务的 `/examples`、`/examples/molecules/atorvastatin`、`/examples/protein`、`/examples/protein/urat1` 或 `/examples/interactions/urat1`。URAT1 相互作用路径通过 `loadStructure` 使用随包携带的 9IRX／9IRW 坐标，切换和图形展示无需访问 RCSB；其他相互作用文件使用公共解析器。文件选择器读取本地 CSV 和 PDB，原文件下载仍可用。PDB 修改留在当前页面，**下载修改后的 PDB** 可导出最近一次有效草稿的副本。`npm test` 运行源码测试，`npm run build` 构建示例。这两个命令均无需 Harness 检出目录或已构建的 DSH 产物。示例通过本地 Vite alias 将公开模块名解析到源码文件。
+访问 Vite 服务的 `/examples`、`/examples/molecules/atorvastatin`、`/examples/protein`、`/examples/protein/urat1` 或 `/examples/interactions/urat1`。URAT1 相互作用路径通过 `loadStructure` 使用随包携带的 9IRX／9IRW 坐标，切换和图形展示无需访问 RCSB；其他相互作用文件使用公共解析器。文件选择器读取本地 CSV 和 PDB，原文件下载仍可用。PDB 修改留在当前页面，**下载修改后的 PDB** 可导出最近一次有效草稿的副本。`pnpm test` 运行源码测试，`pnpm run build` 构建示例。这两个命令均无需 Harness 检出目录或已构建的 DSH 产物。示例通过本地 Vite alias 将公开模块名解析到源码文件。
 
-在 `examples/` 运行 `npm test`，查看器源码测试会重放 `tests/expected/` 内的中英文可见文本 fixture，覆盖表格／网格输出、结构列选择、无效和空结构，以及 PDB 控件和无效文件提示；分子组件 fixture 使用测试替身。独立的真实 RDKit 测试使用随包 WASM 绘制给定的 atorvastatin SMILES，无需网络。分页测试覆盖表格和网格的 101 条记录。这些 fixture 不验证 WebGL 渲染。
+在 `examples/` 运行 `pnpm test`，查看器源码测试会重放 `tests/expected/` 内的中英文可见文本 fixture，覆盖表格／网格输出、结构列选择、无效和空结构，以及 PDB 控件和无效文件提示；分子组件 fixture 使用测试替身。独立的真实 RDKit 测试使用随包 WASM 绘制给定的 atorvastatin SMILES，无需网络。分页测试覆盖表格和网格的 101 条记录。这些 fixture 不验证 WebGL 渲染。
 
-在 `examples/` 下运行 `npm run typecheck`，可检查示例应用、它导入的查看器源码和独立测试，且不会生成文件。在 Harness 工作区中，从子模块根目录运行 `pnpm run typecheck`，可编译本包及其 TypeScript 项目引用。
+在 `examples/` 下运行 `pnpm run typecheck`，可检查示例应用、它导入的查看器源码和独立测试，且不会生成文件。在 Harness 工作区中，从子模块根目录运行 `pnpm run typecheck`，可编译本包及其 TypeScript 项目引用。
 
-DSH 集成测试在 Harness 仓库根目录运行 `pnpm exec vitest run packages/biotech/transo-bio-preview/tests/dsh/loader-composition.client.spec.tsx`。测试通过 Loader 加载专用 `cordis.yml`，覆盖预览选择、实际渲染和插件卸载；独立示例的 `npm test` 排除此 DSH 专用目录。
+DSH 集成测试在 Harness 仓库根目录运行 `pnpm exec vitest run packages/biotech/transo-bio-preview/tests/dsh/loader-composition.client.spec.tsx`。测试通过 Loader 加载专用 `cordis.yml`，覆盖预览选择、实际渲染和插件卸载；独立示例的 `pnpm test` 排除此 DSH 专用目录。
 
 构建 DSH 客户端产物后，在 Harness 根目录运行 `node packages/biotech/transo-bio-preview/tests/artifacts/client-bundle.mjs`，检查入口和懒加载查看器工厂能否通过模块表 require API 加载。这项检查使用构建后的 `lib/` 文件，与源码测试分开。运行 `node packages/biotech/transo-bio-preview/tests/artifacts/public-exports.mjs`，可通过包导出表导入两个公开 ESM 模块，解析样例，并使用消费方 React 实例渲染。
 

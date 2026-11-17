@@ -51,17 +51,17 @@ Writable DSH workspace PDB files open the Atom table tab below the model. Switch
 For standalone examples, install Node.js and run from `examples/`:
 
 ```sh
-npm ci
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
-Open `/examples`, `/examples/molecules/atorvastatin`, `/examples/protein`, `/examples/protein/urat1`, or `/examples/interactions/urat1` on the Vite server. The URAT1 interaction route supplies bundled 9IRX/9IRW coordinates through `loadStructure`, so switching and graphics work without RCSB access. Other interaction files use the public resolver. The file picker reads local CSV and PDB files; the original download remains available. PDB edits stay in the page, and **Download edited PDB** exports the last valid draft as a copy. `npm test` runs source tests and `npm run build` builds the examples. Neither command requires a Harness checkout or built DSH artifacts. Examples resolve the public module names to source files through local Vite aliases.
+Open `/examples`, `/examples/molecules/atorvastatin`, `/examples/protein`, `/examples/protein/urat1`, or `/examples/interactions/urat1` on the Vite server. The URAT1 interaction route supplies bundled 9IRX/9IRW coordinates through `loadStructure`, so switching and graphics work without RCSB access. Other interaction files use the public resolver. The file picker reads local CSV and PDB files; the original download remains available. PDB edits stay in the page, and **Download edited PDB** exports the last valid draft as a copy. `pnpm test` runs source tests and `pnpm run build` builds the examples. Neither command requires a Harness checkout or built DSH artifacts. Examples resolve the public module names to source files through local Vite aliases.
 
-The viewer source tests replay English and Chinese visible-text fixtures in `tests/expected/` with `npm test` from `examples/`. They cover table/grid output, structure-column selection, invalid and empty structures, and PDB controls and invalid-file notices; molecule component fixtures use a test double. A separate real RDKit test draws the supplied atorvastatin SMILES with bundled WASM and no network access. Pagination tests cover 101 records in table and grid modes. These fixtures do not verify WebGL rendering.
+The viewer source tests replay English and Chinese visible-text fixtures in `tests/expected/` with `pnpm test` from `examples/`. They cover table/grid output, structure-column selection, invalid and empty structures, and PDB controls and invalid-file notices; molecule component fixtures use a test double. A separate real RDKit test draws the supplied atorvastatin SMILES with bundled WASM and no network access. Pagination tests cover 101 records in table and grid modes. These fixtures do not verify WebGL rendering.
 
-Run `npm run typecheck` from `examples/` to check the example app, the viewer source it imports, and the standalone tests without emitting files. In the Harness workspace, run `pnpm run typecheck` from the submodule root to compile the package and its TypeScript project references.
+Run `pnpm run typecheck` from `examples/` to check the example app, the viewer source it imports, and the standalone tests without emitting files. In the Harness workspace, run `pnpm run typecheck` from the submodule root to compile the package and its TypeScript project references.
 
-DSH integration tests run from the Harness repository root with `pnpm exec vitest run packages/biotech/transo-bio-preview/tests/dsh/loader-composition.client.spec.tsx`. They load a test-only `cordis.yml` through Loader and exercise preview selection, rendered bodies and plugin unloading; standalone `npm test` excludes this DSH-only directory.
+DSH integration tests run from the Harness repository root with `pnpm exec vitest run packages/biotech/transo-bio-preview/tests/dsh/loader-composition.client.spec.tsx`. They load a test-only `cordis.yml` through Loader and exercise preview selection, rendered bodies and plugin unloading; standalone `pnpm test` excludes this DSH-only directory.
 
 After building the DSH client artifacts, run `node packages/biotech/transo-bio-preview/tests/artifacts/client-bundle.mjs` from the Harness root to check the entry and lazy viewer factories against the module-table require API. This check consumes built `lib/` files and is separate from source tests. Run `node packages/biotech/transo-bio-preview/tests/artifacts/public-exports.mjs` to import both public ESM modules through the package export map, parse the samples, and render with the consumer React instance.
 
