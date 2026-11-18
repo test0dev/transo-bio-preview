@@ -54,7 +54,8 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
   holdRef.current = onHold
 
   const editor = useEditor({
-    immediatelyRender: true,
+    // Start after commit so a suspended render cannot outlive its editor.
+    immediatelyRender: false,
     shouldRerenderOnTransaction: false,
     editable,
     content,
@@ -110,7 +111,7 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
   }, [ariaLabel, editable])
 
   useEffect(() => {
-    if (editor === null || content === sourceRef.current || editor.getMarkdown() === content) return
+    if (editor === null || editor.isDestroyed || content === sourceRef.current || editor.getMarkdown() === content) return
     editor.commands.setContent(content, { contentType: "markdown", emitUpdate: false })
     sourceRef.current = editor.getMarkdown()
   }, [content, editor])

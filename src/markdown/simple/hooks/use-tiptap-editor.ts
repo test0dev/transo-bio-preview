@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import type { Editor } from "@tiptap/react"
 import { useCurrentEditor, useEditorState } from "@tiptap/react"
 
@@ -18,30 +17,15 @@ export function useTiptapEditor(providedEditor?: Editor | null): {
   editorState?: Editor["state"]
   canCommand?: Editor["can"]
 } {
-  const { editor: coreEditor } = useCurrentEditor()
-  const mainEditor = useMemo(
-    () => providedEditor || coreEditor,
-    [providedEditor, coreEditor]
-  )
+  const { editor: contextEditor } = useCurrentEditor()
+  const editor = providedEditor ?? contextEditor
 
-  const editorState = useEditorState({
-    editor: mainEditor,
-    selector(context) {
-      if (!context.editor) {
-        return {
-          editor: null,
-          editorState: undefined,
-          canCommand: undefined,
-        }
-      }
-
-      return {
-        editor: context.editor,
-        editorState: context.editor.state,
-        canCommand: context.editor.can,
-      }
-    },
+  // The transaction snapshot can retain the previous editor until the next edit.
+  useEditorState({
+    editor,
+    selector: ({ transactionNumber }) => transactionNumber,
   })
 
-  return editorState || { editor: null }
+  if (editor === null || editor.isDestroyed) return { editor: null }
+  return { editor, editorState: editor.state, canCommand: editor.can }
 }
