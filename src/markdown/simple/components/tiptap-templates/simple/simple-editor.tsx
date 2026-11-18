@@ -14,6 +14,7 @@ import { Subscript } from "@tiptap/extension-subscript"
 import { Superscript } from "@tiptap/extension-superscript"
 import { Selection } from "@tiptap/extensions"
 import { Markdown } from "@tiptap/markdown"
+import type { BioExplorerLabels } from "../../../../../locale.ts"
 
 // --- Tiptap Node ---
 import { ImageUploadNode } from "../../tiptap-node/image-upload-node/image-upload-node-extension"
@@ -27,10 +28,9 @@ import "../../tiptap-node/heading-node/heading-node.css"
 import "../../tiptap-node/paragraph-node/paragraph-node.css"
 
 import { MarkdownToolbar } from "./markdown-toolbar"
-import { useEditorTheme } from "./theme-toggle"
 
 // --- Lib ---
-import { handleImageUpload, MAX_FILE_SIZE } from "../../../lib/tiptap-utils"
+import { handleImageUpload, MAX_FILE_SIZE, MAX_IMAGE_UPLOAD_FILES } from "../../../lib/tiptap-utils"
 
 // --- Styles ---
 import "./simple-editor.css"
@@ -40,13 +40,13 @@ import "../../../tokens.css"
 export interface SimpleEditorProps {
   readonly content: string
   readonly editable?: boolean
-  readonly ariaLabel?: string
+  readonly labels: BioExplorerLabels
   readonly onChange?: (markdown: string) => void
-  readonly onHold?: (pending: boolean) => void
+  readonly onHold?: ((pending: boolean) => void) | undefined
 }
 
-export function SimpleEditor({ content, editable = true, ariaLabel = "Main content area, start typing to enter text.", onChange, onHold }: SimpleEditorProps) {
-  const [dark, setDark] = useEditorTheme()
+export function SimpleEditor({ content, editable = true, labels, onChange, onHold }: SimpleEditorProps) {
+  const ariaLabel = labels.markdownEditor
   const sourceRef = useRef(content)
   const changeRef = useRef(onChange)
   const holdRef = useRef(onHold)
@@ -103,7 +103,7 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
       ImageUploadNode.configure({
         accept: "image/*",
         maxSize: MAX_FILE_SIZE,
-        limit: 3,
+        limit: MAX_IMAGE_UPLOAD_FILES,
         upload: handleImageUpload,
         onError: (error) => console.error("Upload failed:", error),
       }),
@@ -117,9 +117,9 @@ export function SimpleEditor({ content, editable = true, ariaLabel = "Main conte
   }, [content, editor])
 
   return (
-    <div className={dark ? "simple-editor-wrapper dark" : "simple-editor-wrapper"}>
+    <div className="simple-editor-wrapper">
       <EditorContext.Provider value={{ editor }}>
-        <MarkdownToolbar dark={dark} onToggleTheme={() => setDark(current => !current)} />
+        <MarkdownToolbar labels={labels} />
         <EditorContent
           editor={editor}
           role="presentation"

@@ -36,7 +36,7 @@ export interface UseCodeBlockConfig {
   /**
    * Callback function called after a successful code block toggle.
    */
-  onToggled?: () => void
+  onToggled?: (() => void) | undefined
 }
 
 /**

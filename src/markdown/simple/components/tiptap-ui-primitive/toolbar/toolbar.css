@@ -5,7 +5,7 @@
   --tt-toolbar-border-color: var(--tt-gray-light-a-100);
 }
 
-.dark {
+:is(.dark, [data-ds-dark-theme]) {
   --tt-toolbar-bg-color: var(--black);
   --tt-toolbar-border-color: var(--tt-gray-dark-a-50);
 }

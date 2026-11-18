@@ -37,7 +37,7 @@ export function MarkdownEditor({ text, fileName, labels, draft, edit, hold, retr
     : draft.status === 'saved' ? 'editSaved' : draft.status === 'conflict' ? 'editConflict' : 'editFailed']
   return (
     <section className={styles.host} aria-label={`${labels.markdownEditor} · ${fileName}`}>
-      <SimpleEditor content={source} editable={writable} ariaLabel={labels.markdownEditor} onHold={hold} onChange={next => { edit?.(next, true) }} />
+      <SimpleEditor content={source} editable={writable} labels={labels} onHold={hold} onChange={next => { edit?.(next, true) }} />
       {message !== undefined && <p className={styles.status} role="status">{message}</p>}
       {draft?.status === 'failed' && retry !== undefined && <button type="button" className={styles.command} onClick={retry}>{labels.retry}</button>}
       {(draft?.status === 'conflict' || draft?.status === 'failed') && discard !== undefined

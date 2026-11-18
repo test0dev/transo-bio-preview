@@ -33,7 +33,7 @@ export interface UseUndoRedoConfig {
   /**
    * Callback function called after a successful action execution.
    */
-  onExecuted?: () => void
+  onExecuted?: (() => void) | undefined
 }
 
 export const UNDO_REDO_SHORTCUT_KEYS: Record<UndoRedoAction, string> = {

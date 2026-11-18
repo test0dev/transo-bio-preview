@@ -17,7 +17,6 @@ import "./button.css"
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
-  className?: string
   showTooltip?: boolean
   tooltip?: ReactNode
   shortcutKeys?: string

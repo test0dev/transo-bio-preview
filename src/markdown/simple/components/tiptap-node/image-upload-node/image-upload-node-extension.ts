@@ -33,15 +33,15 @@ export interface ImageUploadNodeOptions {
   /**
    * Function to handle the upload process.
    */
-  upload?: UploadFunction
+  upload?: UploadFunction | undefined
   /**
    * Callback for upload errors.
    */
-  onError?: (error: Error) => void
+  onError?: ((error: Error) => void) | undefined
   /**
    * Callback for successful uploads.
    */
-  onSuccess?: (url: string) => void
+  onSuccess?: ((url: string) => void) | undefined
   /**
    * HTML attributes to add to the image element.
    * @default {}

@@ -50,6 +50,8 @@ Writable DSH workspace PDB files open the Atom table tab below the model. Switch
 
 `.md` and `.markdown` files open in the Tiptap Markdown editor with the complete file loaded. It is editable and ranks ahead of the built-in Markdown renderer, which remains available from the viewer menu. Unloading the plugin restores that built-in renderer.
 
+The editor's image button opens the file picker and embeds the selected images at the cursor.
+
 For standalone examples, install Node.js and run from the repository root:
 
 ```sh

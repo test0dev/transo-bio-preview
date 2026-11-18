@@ -1,187 +1,101 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useRef, useState } from "react"
+import type { ChangeEvent } from "react"
 import { useHotkeys } from "react-hotkeys-hook"
-import { type Editor } from "@tiptap/react"
-
-// --- Hooks ---
+import type { Editor } from "@tiptap/react"
+import type { BioExplorerLabels } from "../../../../../locale.ts"
 import { useTiptapEditor } from "../../../hooks/use-tiptap-editor"
 import { useIsMobile } from "../../../hooks/use-mobile"
-
-// --- Lib ---
 import {
+  handleImageUpload,
   isExtensionAvailable,
   isNodeTypeSelected,
+  MAX_FILE_SIZE,
+  MAX_IMAGE_UPLOAD_FILES,
 } from "../../../lib/tiptap-utils"
-
-// --- Icons ---
 import { ImagePlusIcon } from "../../tiptap-icons/image-plus-icon"
 
 export const IMAGE_UPLOAD_SHORTCUT_KEY = "mod+shift+i"
 
-/**
- * Configuration for the image upload functionality
- */
 export interface UseImageUploadConfig {
-  /**
-   * The Tiptap editor instance.
-   */
-  editor?: Editor | null
-  /**
-   * Whether the button should hide when insertion is not available.
-   * @default false
-   */
+  labels: Pick<BioExplorerLabels, "markdownImage" | "markdownImageCount" | "markdownImageType" | "markdownImageSize" | "markdownImageFailed">
+  editor?: Editor | null | undefined
   hideWhenUnavailable?: boolean
-  /**
-   * Callback function called after a successful image insertion.
-   */
-  onInserted?: () => void
+  onInserted?: (() => void) | undefined
 }
 
-/**
- * Checks if image can be inserted in the current editor state
- */
-export function canInsertImage(editor: Editor | null): boolean {
-  if (!editor || !editor.isEditable) return false
-  if (
-    !isExtensionAvailable(editor, "imageUpload") ||
-    isNodeTypeSelected(editor, ["image"])
-  )
-    return false
-
-  return editor.can().insertContent({ type: "imageUpload" })
-}
-
-/**
- * Checks if image is currently active
- */
-export function isImageActive(editor: Editor | null): boolean {
-  if (!editor || !editor.isEditable) return false
-  return editor.isActive("imageUpload")
-}
-
-/**
- * Inserts an image in the editor
- */
-export function insertImage(editor: Editor | null): boolean {
-  if (!editor || !editor.isEditable) return false
-  if (!canInsertImage(editor)) return false
-
-  try {
-    return editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: "imageUpload",
-      })
-      .run()
-  } catch {
-    return false
-  }
-}
-
-/**
- * Determines if the image button should be shown
- */
-export function shouldShowButton(props: {
-  editor: Editor | null
-  hideWhenUnavailable: boolean
-}): boolean {
-  const { editor, hideWhenUnavailable } = props
-
-  if (!editor || !editor.isEditable) return false
-  if (!isExtensionAvailable(editor, "imageUpload")) return false
-
-  if (hideWhenUnavailable && !editor.isActive("code")) {
-    return canInsertImage(editor)
-  }
-
-  return true
-}
-
-/**
- * Custom hook that provides image functionality for Tiptap editor
- *
- * @example
- * ```tsx
- * // Simple usage - no params needed
- * function MySimpleImageButton() {
- *   const { isVisible, handleImage } = useImage()
- *
- *   if (!isVisible) return null
- *
- *   return <button onClick={handleImage}>Add Image</button>
- * }
- *
- * // Advanced usage with configuration
- * function MyAdvancedImageButton() {
- *   const { isVisible, handleImage, label, isActive } = useImage({
- *     editor: myEditor,
- *     hideWhenUnavailable: true,
- *     onInserted: () => console.log('Image inserted!')
- *   })
- *
- *   if (!isVisible) return null
- *
- *   return (
- *     <MyButton
- *       onClick={handleImage}
- *       aria-pressed={isActive}
- *       aria-label={label}
- *     >
- *       Add Image
- *     </MyButton>
- *   )
- * }
- * ```
- */
-export function useImageUpload(config?: UseImageUploadConfig) {
-  const {
-    editor: providedEditor,
-    hideWhenUnavailable = false,
-    onInserted,
-  } = config || {}
-
+export function useImageUpload({
+  labels,
+  editor: providedEditor,
+  hideWhenUnavailable = false,
+  onInserted,
+}: UseImageUploadConfig) {
   const { editor } = useTiptapEditor(providedEditor)
   const isMobile = useIsMobile()
-  const [isVisible, setIsVisible] = useState<boolean>(true)
-  const canInsert = canInsertImage(editor)
-  const isActive = isImageActive(editor)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [isUploading, setIsUploading] = useState(false)
+  const [error, setError] = useState<string>()
+  const hasImage = editor?.isEditable === true && isExtensionAvailable(editor, "image")
+  const canInsert = hasImage && !isNodeTypeSelected(editor, ["image"])
+    && editor.can().setImage({ src: "" })
+  const isVisible = hasImage && (!hideWhenUnavailable || canInsert)
 
-  useEffect(() => {
-    if (!editor) return
+  function openFilePicker() {
+    if (!canInsert || isUploading) return
+    setError(undefined)
+    inputRef.current?.click()
+  }
 
-    const handleSelectionUpdate = () => {
-      setIsVisible(shouldShowButton({ editor, hideWhenUnavailable }))
+  async function insertFiles(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const files = Array.from(input.files ?? [])
+    input.value = ""
+    if (!editor || !canInsert || isUploading || files.length === 0) return
+    if (files.length > MAX_IMAGE_UPLOAD_FILES) {
+      setError(labels.markdownImageCount.replace("{count}", String(MAX_IMAGE_UPLOAD_FILES)))
+      return
+    }
+    if (files.some(file => !file.type.startsWith("image/"))) {
+      setError(labels.markdownImageType)
+      return
+    }
+    if (files.some(file => file.size > MAX_FILE_SIZE)) {
+      setError(labels.markdownImageSize.replace("{size}", String(MAX_FILE_SIZE / (1024 * 1024))))
+      return
     }
 
-    handleSelectionUpdate()
+    const { doc, selection: { from, to } } = editor.state
+    setIsUploading(true)
+    try {
+      const images = await Promise.all(files.map(async file => {
+        const src = await handleImageUpload(file)
+        const alt = file.name.replace(/\.[^/.]+$/, "")
+          .replace(/[\\[\]]/g, "\\$&").replace(/[\r\n]/g, " ")
+        return { type: "image", attrs: { src, alt } }
+      }))
 
-    editor.on("selectionUpdate", handleSelectionUpdate)
-
-    return () => {
-      editor.off("selectionUpdate", handleSelectionUpdate)
-    }
-  }, [editor, hideWhenUnavailable])
-
-  const handleImage = useCallback(() => {
-    if (!editor) return false
-
-    const success = insertImage(editor)
-    if (success) {
+      if (editor.isDestroyed || !editor.isEditable) return
+      if (editor.state.doc !== doc || !editor.chain().focus().insertContentAt({ from, to }, images).run()) {
+        setError(labels.markdownImageFailed)
+        return
+      }
       onInserted?.()
+    } catch {
+      setError(labels.markdownImageFailed)
+    } finally {
+      setIsUploading(false)
     }
-    return success
-  }, [editor, onInserted])
+  }
 
   useHotkeys(
     IMAGE_UPLOAD_SHORTCUT_KEY,
-    (event) => {
+    event => {
       event.preventDefault()
-      handleImage()
+      openFilePicker()
     },
     {
-      enabled: isVisible && canInsert,
+      enabled: isVisible && canInsert && !isUploading,
       enableOnContentEditable: !isMobile,
       enableOnFormTags: true,
     }
@@ -189,10 +103,11 @@ export function useImageUpload(config?: UseImageUploadConfig) {
 
   return {
     isVisible,
-    isActive,
-    handleImage,
-    canInsert,
-    label: "Add image",
+    disabled: !canInsert || isUploading,
+    inputRef,
+    openFilePicker,
+    insertFiles,
+    error,
     shortcutKeys: IMAGE_UPLOAD_SHORTCUT_KEY,
     Icon: ImagePlusIcon,
   }

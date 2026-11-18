@@ -20,7 +20,7 @@
   filter: brightness(95%);
   mix-blend-mode: multiply;
 }
-.dark .tiptap-button-highlight::after {
+:is(.dark, [data-ds-dark-theme]) .tiptap-button-highlight::after {
   filter: brightness(140%);
   mix-blend-mode: lighten;
 }
@@ -28,6 +28,6 @@
 .tiptap-button[data-active-state=on] .tiptap-button-highlight::after {
   filter: brightness(80%);
 }
-.dark .tiptap-button[data-active-state=on] .tiptap-button-highlight::after {
+:is(.dark, [data-ds-dark-theme]) .tiptap-button[data-active-state=on] .tiptap-button-highlight::after {
   filter: brightness(180%);
 }

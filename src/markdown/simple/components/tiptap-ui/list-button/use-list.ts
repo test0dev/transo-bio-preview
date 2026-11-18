@@ -42,7 +42,7 @@ export interface UseListConfig {
   /**
    * Callback function called after a successful toggle.
    */
-  onToggled?: () => void
+  onToggled?: (() => void) | undefined
 }
 
 export const listIcons = {

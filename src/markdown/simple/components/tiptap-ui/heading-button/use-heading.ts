@@ -45,7 +45,7 @@ export interface UseHeadingConfig {
   /**
    * Callback function called after a successful heading toggle.
    */
-  onToggled?: () => void
+  onToggled?: (() => void) | undefined
 }
 
 export const headingIcons = {

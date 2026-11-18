@@ -12,7 +12,7 @@
   --tiptap-image-upload-icon-color: var(--white);
 }
 
-.dark {
+:is(.dark, [data-ds-dark-theme]) {
   --tiptap-image-upload-active: var(--tt-brand-color-400);
   --tiptap-image-upload-progress-bg: var(--tt-brand-color-900);
   --tiptap-image-upload-icon-bg: var(--tt-brand-color-400);

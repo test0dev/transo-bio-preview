@@ -25,7 +25,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge {
   --tt-badge-border-color: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-subdued: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-emphasized: var(--tt-gray-dark-a-500);
@@ -76,7 +76,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=ghost] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=ghost] {
   --tt-badge-border-color: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-subdued: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-emphasized: var(--tt-gray-dark-a-500);
@@ -127,7 +127,7 @@
   --tt-badge-icon-color-emphasized: var(--white);
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=gray] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=gray] {
   --tt-badge-border-color: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-subdued: var(--tt-gray-dark-a-200);
   --tt-badge-border-color-emphasized: var(--tt-gray-dark-a-500);
@@ -182,7 +182,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=green] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=green] {
   --tt-badge-border-color: var(--tt-color-green-dec-2);
   --tt-badge-border-color-subdued: var(--tt-color-green-dec-3);
   --tt-badge-border-color-emphasized: var(--tt-color-green-base);
@@ -241,7 +241,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=yellow] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=yellow] {
   --tt-badge-border-color: var(--tt-color-yellow-dec-2);
   --tt-badge-border-color-subdued: var(--tt-color-yellow-dec-3);
   --tt-badge-border-color-emphasized: var(--tt-color-yellow-inc-1);
@@ -300,7 +300,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=red] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=red] {
   --tt-badge-border-color: var(--tt-color-red-dec-2);
   --tt-badge-border-color-subdued: var(--tt-color-red-dec-3);
   --tt-badge-border-color-emphasized: var(--tt-color-red-base);
@@ -359,7 +359,7 @@
   );
   /* Dark mode */
 }
-.dark .tiptap-badge[data-style=brand] {
+:is(.dark, [data-ds-dark-theme]) .tiptap-badge[data-style=brand] {
   --tt-badge-border-color: var(--tt-brand-color-700);
   --tt-badge-border-color-subdued: var(--tt-brand-color-800);
   --tt-badge-border-color-emphasized: var(--tt-brand-color-400);

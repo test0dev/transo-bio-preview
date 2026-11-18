@@ -36,7 +36,7 @@ export interface UseBlockquoteConfig {
   /**
    * Callback function called after a successful toggle.
    */
-  onToggled?: () => void
+  onToggled?: (() => void) | undefined
 }
 
 /**

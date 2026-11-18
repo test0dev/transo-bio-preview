@@ -4,7 +4,7 @@
   --tiptap-card-group-label-color: var(--tt-gray-light-a-800);
 }
 
-.dark {
+:is(.dark, [data-ds-dark-theme]) {
   --tiptap-card-bg-color: var(--tt-gray-dark-50);
   --tiptap-card-border-color: var(--tt-gray-dark-a-100);
   --tiptap-card-group-label-color: var(--tt-gray-dark-a-800);

@@ -39,7 +39,7 @@ export interface UseTextAlignConfig {
   /**
    * Callback function called after a successful alignment change.
    */
-  onAligned?: () => void
+  onAligned?: (() => void) | undefined
 }
 
 export const TEXT_ALIGN_SHORTCUT_KEYS: Record<TextAlign, string> = {

@@ -1,11 +1,8 @@
-import { forwardRef, useCallback } from "react"
+import { forwardRef } from "react"
 import type { MouseEvent } from "react"
 
 // --- Lib ---
 import { parseShortcutKeys } from "../../../lib/tiptap-utils"
-
-// --- Hooks ---
-import { useTiptapEditor } from "../../../hooks/use-tiptap-editor"
 
 // --- Tiptap UI ---
 import type { UseImageUploadConfig } from "./"
@@ -44,7 +41,7 @@ export function ImageShortcutBadge({
 /**
  * Button component for uploading/inserting images in a Tiptap editor.
  *
- * For custom button implementations, use the `useImage` hook instead.
+ * Opens the file picker and inserts the selected images.
  */
 export const ImageUploadButton = forwardRef<
   HTMLButtonElement,
@@ -52,6 +49,7 @@ export const ImageUploadButton = forwardRef<
 >(
   (
     {
+      labels,
       editor: providedEditor,
       text,
       hideWhenUnavailable = false,
@@ -63,58 +61,56 @@ export const ImageUploadButton = forwardRef<
     },
     ref
   ) => {
-    const { editor } = useTiptapEditor(providedEditor)
     const {
       isVisible,
-      canInsert,
-      handleImage,
-      label,
-      isActive,
+      disabled,
+      inputRef,
+      openFilePicker,
+      insertFiles,
+      error,
       shortcutKeys,
       Icon,
     } = useImageUpload({
-      editor,
+      editor: providedEditor,
+      labels,
       hideWhenUnavailable,
       onInserted,
     })
 
-    const handleClick = useCallback(
-      (event: MouseEvent<HTMLButtonElement>) => {
-        onClick?.(event)
-        if (event.defaultPrevented) return
-        handleImage()
-      },
-      [handleImage, onClick]
-    )
+    function handleClick(event: MouseEvent<HTMLButtonElement>) {
+      onClick?.(event)
+      if (!event.defaultPrevented) openFilePicker()
+    }
 
     if (!isVisible) {
       return null
     }
 
     return (
-      <Button
-        type="button"
-        data-style="ghost"
-        data-active-state={isActive ? "on" : "off"}
-        role="button"
-        tabIndex={-1}
-        disabled={!canInsert}
-        data-disabled={!canInsert}
-        aria-label={label}
-        aria-pressed={isActive}
-        tooltip={label}
-        onClick={handleClick}
-        {...buttonProps}
-        ref={ref}
-      >
-        {children ?? (
-          <>
-            <Icon className="tiptap-button-icon" />
-            {text && <span className="tiptap-button-text">{text}</span>}
-            {showShortcut && <ImageShortcutBadge shortcutKeys={shortcutKeys} />}
-          </>
-        )}
-      </Button>
+      <>
+        <Button
+          type="button"
+          data-style="ghost"
+          tabIndex={-1}
+          aria-label={labels.markdownImage}
+          tooltip={labels.markdownImage}
+          onMouseDown={event => event.preventDefault()}
+          onClick={handleClick}
+          {...buttonProps}
+          disabled={disabled || buttonProps.disabled}
+          ref={ref}
+        >
+          {children ?? (
+            <>
+              <Icon className="tiptap-button-icon" />
+              {text && <span className="tiptap-button-text">{text}</span>}
+              {showShortcut && <ImageShortcutBadge shortcutKeys={shortcutKeys} />}
+            </>
+          )}
+        </Button>
+        <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={insertFiles} />
+        {error && <span role="alert">{error}</span>}
+      </>
     )
   }
 )

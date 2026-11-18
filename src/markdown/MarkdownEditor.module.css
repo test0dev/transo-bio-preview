@@ -1,21 +1,21 @@
 .host {
   min-width: 0;
-  color: var(--dsw-alias-label-primary, #243136);
-  background: var(--tt-bg-color, #fff);
+  color: var(--dsw-alias-label-primary, var(--tt-theme-text, #243136));
+  background: var(--dsw-alias-bg-layer-2, var(--tt-bg-color, #fff));
 }
 
 .status {
   margin: 0;
   padding: 0 16px 12px;
-  color: var(--dsw-alias-label-secondary, #3d5157);
+  color: var(--dsw-alias-label-secondary, var(--tt-theme-text, #3d5157));
 }
 
 .command {
   cursor: pointer;
   margin: 0 8px 12px;
-  color: var(--dsw-alias-label-primary, #243136);
-  background: var(--dsw-alias-bg-layer-2, #fff);
-  border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2);
+  color: inherit;
+  background: var(--dsw-alias-bg-layer-2, var(--tt-bg-color, #fff));
+  border: 0.5px solid var(--dsw-alias-border-l2, var(--tt-border-color, #b8c7c2));
   border-radius: 6px;
   padding: 4px 8px;
   font: inherit;

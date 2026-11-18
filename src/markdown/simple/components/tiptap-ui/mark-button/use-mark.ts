@@ -45,7 +45,7 @@ export interface UseMarkConfig {
   /**
    * Callback function called after a successful mark toggle.
    */
-  onToggled?: () => void
+  onToggled?: (() => void) | undefined
 }
 
 export const markIcons = {
