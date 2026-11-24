@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { transform } from 'esbuild'
 const modulePath = (path: string): string => fileURLToPath(new URL(`./node_modules/${path}`, import.meta.url))
+const examplesDir = fileURLToPath(new URL('./', import.meta.url))
+const examplesPackage = fileURLToPath(new URL('./package.json', import.meta.url))
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 export default defineConfig({
   root: packageRoot,
@@ -9,6 +11,14 @@ export default defineConfig({
   // Shared source and tests are outside the examples npm project.
   server: { fs: { allow: [packageRoot] } },
   plugins: [{
+    // Vite root is the package root, so bare imports in src/ and tests/ never walk into examples/node_modules.
+    name: 'resolve-from-examples', enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (importer === undefined || importer.includes('/node_modules/') || importer.startsWith(examplesDir)) return null
+      if (source.startsWith('.') || source.startsWith('/') || source.startsWith('\0')) return null
+      return this.resolve(source, examplesPackage, { ...options, skipSelf: true })
+    },
+  }, {
     name: 'standalone-typescript', enforce: 'pre',
     async transform(code, id) {
       const file = id.split('?')[0] ?? id
