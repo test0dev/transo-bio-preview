@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/biotech/transo-bio-preview/README.md
 /:
-  en: 8bbef1e72ced55b1
-  zh: 88bbbfd695710c56
+  en: 69d9be7dde8ed2d4
+  zh: d0e72319e3d58b36
 /transo-bio-preview:
   en: eebfe80286aaef73
   zh: a83e8ba05c8f6b50
 /transo-bio-preview/summary:
-  en: 4f348377b62e08eb
-  zh: 62ed34abd3ff3ad7
+  en: 0dd2715d9a5e5825
+  zh: 9ff001e65f780f65
 /transo-bio-preview/table-of-contents:
   en: 97a30bac3e1ccf92
   zh: 4913119e568c9b53
@@ -18,8 +18,8 @@
   en: 98c684d931eeb104
   zh: ea6379def6d2a3e8
 /transo-bio-preview/file-previews:
-  en: a096322f99f97600
-  zh: a4fcbd37d0c5add2
+  en: 252b39cb69a900dc
+  zh: c55bf60591f8b65a
 /transo-bio-preview/model-experience:
   en: 215e7ba838619b7b
   zh: 215e7ba838619b7b
@@ -36,8 +36,8 @@
   en: d42a1ca530ae0579
   zh: 389537c96434c2a8
 /transo-bio-preview/known-limitations-and-deferred-work:
-  en: 67dd7aee691c7c8a
-  zh: d9203cd100fbc7cc
+  en: 624b5aadd7f0d826
+  zh: e8d996dccccf2f96
 /transo-bio-preview/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914

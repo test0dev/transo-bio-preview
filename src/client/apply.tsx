@@ -7,11 +7,14 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { lazy, Suspense } from 'react'
 import { hasSmilesColumn, parseCsv } from '../csv/parse.ts'
 import { interactionStructures } from '../csv/interactions.ts'
+import { proteinFormat, isPdbml } from '../protein/formats.ts'
 import { en, zh, type BioExplorerLabels } from '../locale.ts'
 
 const molecule = '@transo/transo-bio-preview/molecule'
 const protein = '@transo/transo-bio-preview/protein'
 const markdown = '@transo/transo-bio-preview/markdown'
+const coordinates = `${protein}/coordinates`
+const pdbml = `${protein}/xml`
 const namespace = 'transoBioExplorer'
 const dictionaries = { en, zh }
 type Key = keyof typeof dictionaries.en
@@ -34,7 +37,7 @@ function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pd
   return <Suspense fallback={<p>{labels.loading}</p>}>
     {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : kind === 'markdown'
       ? <MarkdownEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />
-      : content.editor === undefined
+      : content.editor === undefined || proteinFormat(fileName) !== 'pdb'
       ? <ProteinViewer text={text} fileName={fileName} labels={labels} />
       : <ProteinEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />}
   </Suspense>
@@ -53,9 +56,13 @@ export function apply(ctx: Context): void {
     const text = new TextDecoder().decode(data)
     return hasSmilesColumn(text) || interactionStructures(parseCsv(text)).length > 0
   } }))
-  ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb'], title: () => t('proteinTitle'), loading: 'bytes-complete', editText: true }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: protein, extensions: ['pdb', 'ent'], title: () => t('proteinTitle'), loading: 'bytes-complete', editText: true }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: coordinates, extensions: ['cif', 'mmcif'], title: () => t('proteinTitle'), loading: 'bytes-complete' }))
+  ctx.effect(() => ctx.documentPreviews.register({ id: pdbml, extensions: ['xml'], title: () => t('proteinTitle'), loading: 'bytes-complete', matchesContent: data => isPdbml(new TextDecoder().decode(data)) }))
   ctx.effect(() => ctx.documentPreviews.register({ id: markdown, extensions: ['md', 'markdown'], priority: 'extension', title: () => t('markdownTitle'), loading: 'bytes-complete', editText: true }))
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: molecule, locale: namespace }, MoleculeBody)))
-  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: protein, locale: namespace }, ProteinBody)))
+  for (const key of [protein, coordinates, pdbml]) {
+    ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key, locale: namespace }, ProteinBody)))
+  }
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document', () => ctx.slots.register({ name: 'sidebar.right.tab.document', key: markdown, locale: namespace }, MarkdownBody)))
 }

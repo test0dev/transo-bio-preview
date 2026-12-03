@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { BioExplorerLabels } from '../locale.ts'
-import { pdbInfo, pdbDetails, type PocketResidue } from './info.ts'
+import type { PocketResidue } from './info.ts'
+import { prepareProtein, proteinFormat } from './formats.ts'
 import { ProteinEditPanel, type ProteinEditorProps } from './ProteinEditor.tsx'
 import { PreviewTabs } from './PreviewTabs.tsx'
 import { surfacePalette, type SurfaceColor } from './surfaceColors.ts'
@@ -15,7 +16,7 @@ interface CaptureRequest { sequence: number; transparent: boolean }
 const representations = ['cartoon', 'stick', 'sphere'] as const
 const noLigandStyles: LigandStyle[] = []
 interface Options { style: Style; showCartoon: boolean; cartoonThickness: number; cartoonWidthScale: number; cartoonShape: RibbonShape; cartoonColor: RibbonColor; cartoonCustomColor: string; ligand: PocketResidue | undefined; ligandStyles: LigandStyle[]; pocket: boolean; surface: boolean; surfaceOpacity: number; surfaceColor: SurfaceColor; spin: boolean; residues: PocketResidue[] | undefined; bgColor: string | undefined }
-function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, onSelectLigand }: { text: string; options: Options; labels: BioExplorerLabels; reset: number; focus: number; capture: CaptureRequest; fileName: string; onSelectLigand(residue: PocketResidue): void }) {
+function ProteinFrame({ text, format, insertionCodes, options, labels, reset, focus, capture, fileName, onSelectLigand }: { text: string; format: 'pdb' | 'cif'; insertionCodes?: string[] | undefined; options: Options; labels: BioExplorerLabels; reset: number; focus: number; capture: CaptureRequest; fileName: string; onSelectLigand(residue: PocketResidue): void }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const token = useMemo(() => crypto.randomUUID(), [])
   const [document, setDocument] = useState<string>()
@@ -29,6 +30,8 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, 
   const currentText = useRef(text)
   const sentText = useRef<string>(undefined)
   currentText.current = text
+  const currentFormat = useRef({ format, insertionCodes })
+  currentFormat.current = { format, insertionCodes }
   useEffect(() => {
     let active = true
     void import('./frame.ts').then(({ proteinFrameDocument }) => { if (active) setDocument(proteinFrameDocument(token)) }, error => {
@@ -41,7 +44,7 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, 
       if (event.source !== frame.current?.contentWindow || typeof event.data !== 'object' || event.data === null || event.data.token !== token) return
       if (event.data.type === 'ready') {
         sentText.current = currentText.current
-        frame.current?.contentWindow?.postMessage({ token, type: 'load', text: sentText.current, options: currentOptions.current }, '*')
+        frame.current?.contentWindow?.postMessage({ token, type: 'load', text: sentText.current, ...currentFormat.current, options: currentOptions.current }, '*')
       } else if (event.data.type === 'loaded') {
         setReady(true)
       } else if (event.data.type === 'ligand-pick') {
@@ -53,7 +56,7 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, 
       } else if (event.data.type === 'png' && typeof event.data.uri === 'string' && /^data:image\/png;base64,/u.test(event.data.uri)) {
         const link = window.document.createElement('a')
         link.href = event.data.uri
-        link.download = `${fileName.replace(/\.pdb$/iu, '')}.png`
+        link.download = `${fileName.replace(/\.(?:pdb|ent|cif|mmcif|xml)$/iu, '')}.png`
         window.document.body.append(link)
         try { link.click(); setExportFailed(false) } catch (error) { console.error('Protein image download failed:', error); setExportFailed(true) } finally { link.remove() }
       } else if (event.data.type === 'capture-error') setExportFailed(true)
@@ -64,7 +67,7 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, 
   useEffect(() => {
     if (!ready || sentText.current === text) return
     sentText.current = text
-    frame.current?.contentWindow?.postMessage({ token, type: 'load', text, options: currentOptions.current }, '*')
+    frame.current?.contentWindow?.postMessage({ token, type: 'load', text, ...currentFormat.current, options: currentOptions.current }, '*')
   }, [ready, text, token])
   useEffect(() => {
     if (ready) frame.current?.contentWindow?.postMessage({ token, type: 'options', options }, '*')
@@ -90,8 +93,8 @@ function ProteinFrame({ text, options, labels, reset, focus, capture, fileName, 
 }
 
 /**
- * Display a PDB structure using an isolated local graphics runtime.
- * @param props - Complete PDB, filename and labels. `pocketResidues` selects exact CSV residues when supplied. Otherwise pocket displays geometric neighbors within 5 Å. `bgColor` accepts a 3Dmol color string and defaults to `#f8f8f8`. The background selector overrides it until Default is selected; canvas and PNG updates preserve the view. `live` updates the structure inside the current frame while editing one file.
+ * Display PDB/ENT, coordinate CIF/mmCIF or PDBML XML using an isolated local graphics runtime.
+ * @param props - Complete structure text, filename and labels. CIF/PDBML use the first model and blank/A alternative locations. `pocketResidues` selects exact CSV residues when supplied. Otherwise pocket displays geometric neighbors within 5 Å. `bgColor` accepts a 3Dmol color string and defaults to `#f8f8f8`. The background selector overrides it until Default is selected; canvas and PNG updates preserve the view. `live` updates the structure inside the current frame while editing one file.
  * @returns Structure metadata, ligand choices and representation tabs sharing one canvas, or a localized invalid-file notice. The largest non-water HETATM residue is initially selected. The ligand choice remains editable.
  */
 export function ProteinViewer(props: ProteinProps) {
@@ -104,6 +107,7 @@ export function ProteinViewer(props: ProteinProps) {
  * @returns one model and the editors that update it.
  */
 export function ProteinEditor(props: ProteinEditorProps) {
+  if (proteinFormat(props.fileName) !== 'pdb') return <ProteinViewer text={props.text} fileName={props.fileName} labels={props.labels} />
   const text = (props.draft?.validText ?? props.text).replace(/^\uFEFF/u, '')
   return <>
     <ProteinViewer text={text} fileName={props.fileName} labels={props.labels} live />
@@ -113,8 +117,11 @@ export function ProteinEditor(props: ProteinEditorProps) {
 
 function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: ProteinProps) {
   const tabsId = useId()
-  const info = useMemo(() => pdbInfo(text), [text])
-  const details = useMemo(() => pdbDetails(text), [text])
+  const source = useMemo(() => {
+    try { return prepareProtein(text, fileName) } catch { return undefined }
+  }, [text, fileName])
+  const info = source?.info ?? { atoms: 0, protein: false }
+  const details = source?.details ?? { title: '', chains: [], ligands: [] }
   const [selected, setSelected] = useState<Style>()
   const [showCartoon, setShowCartoon] = useState(true)
   const [cartoonThickness, setCartoonThickness] = useState<number>(ribbonDefaults.thickness)
@@ -153,7 +160,8 @@ function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: Prote
   }
   const canvasBackground = backgroundColor === 'default' ? bgColor : backgroundColor === 'custom' ? customBackgroundColor : backgroundColor
   const options = useMemo(() => ({ style, showCartoon, cartoonThickness, cartoonWidthScale: cartoonWidth / 100, cartoonShape, cartoonColor, cartoonCustomColor, ligand, ligandStyles, pocket, surface, surfaceOpacity: (100 - surfaceTransparency) / 100, surfaceColor, spin, residues: pocketResidues, bgColor: canvasBackground }), [style, showCartoon, cartoonThickness, cartoonWidth, cartoonShape, cartoonColor, cartoonCustomColor, ligand, ligandStyles, pocket, surface, surfaceTransparency, surfaceColor, spin, pocketResidues, canvasBackground])
-  if (info.atoms === 0) return <p role="status">{labels.invalidProtein}</p>
+  if (proteinFormat(fileName) === undefined) return <p role="status">{labels.unsupportedProtein}</p>
+  if (info.atoms === 0 || source === undefined) return <p role="status">{labels.invalidProtein}</p>
   return <section className={`${styles.viewer} ${styles.proteinViewer}`}>
     <div className={styles.proteinMetadata}><p>{fileName} · {labels.atoms}: {info.atoms}</p><span>{labels.chains}: {details.chains.map(chain => chain || labels.blankChain).join(', ')}</span></div>
     {details.title !== '' && <h3 className={styles.proteinTitle}>{details.title}</h3>}
@@ -256,7 +264,7 @@ function ProteinModel({ text, fileName, labels, pocketResidues, bgColor }: Prote
     </div>}
     <p className={styles.gestures}>{labels.gestures}</p>
     <div role="tabpanel" id={`${tabsId}-panel`} aria-labelledby={`${tabsId}-${style}`}>
-      <ProteinFrame text={text} options={options} labels={labels} reset={reset} focus={focus} capture={capture} fileName={fileName} onSelectLigand={selectLigand} />
+      <ProteinFrame text={source.text} format={source.format} insertionCodes={source.format === 'cif' ? source.insertionCodes : undefined} options={options} labels={labels} reset={reset} focus={focus} capture={capture} fileName={fileName} onSelectLigand={selectLigand} />
     </div>
   </section>
 }

@@ -1,12 +1,39 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ProteinViewer } from '../src/protein/ProteinViewer.tsx'
+import { ProteinEditor, ProteinViewer } from '../src/protein/ProteinViewer.tsx'
 import { en, zh } from '../src/locale.ts'
 import { ligandKey } from '../src/protein/ligand.ts'
 
 vi.mock('../src/protein/frame.ts', () => ({ proteinFrameDocument: () => '<html></html>' }))
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+it.each(['cif', 'mmcif', 'xml'])('previews %s without offering PDB editing and forwards normalized coordinates', async extension => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const token = '11111111-1111-1111-1111-111111111111'
+  vi.spyOn(crypto, 'randomUUID').mockReturnValue(token)
+  const fields = { group_PDB: 'ATOM', auth_atom_id: 'CA', auth_comp_id: 'ALA', auth_asym_id: 'AB', auth_seq_id: '12', type_symbol: 'C', Cartn_x: '1', Cartn_y: '2', Cartn_z: '3', pdbx_PDB_ins_code: 'B' }
+  const text = extension === 'xml'
+    ? `<datablock><atom_siteCategory><atom_site>${Object.entries(fields).map(([key, value]) => `<${key}>${value}</${key}>`).join('')}</atom_site></atom_siteCategory></datablock>`
+    : `data_preview\n${Object.entries(fields).map(([key, value]) => `_atom_site.${key} ${value}`).join('\n')}\n`
+  const edit = vi.fn()
+  const view = render(<ProteinEditor text={text} fileName={`model.${extension}`} labels={en} draft={undefined} edit={edit} />)
+  await waitFor(() => expect(view.container.querySelector('iframe')?.srcdoc).toBe('<html></html>'))
+  expect(screen.queryByRole('region', { name: en.editPdb })).toBeNull()
+  expect(screen.getByText(`model.${extension} · Atoms: 1`)).toBeDefined()
+  const frame = view.container.querySelector('iframe')!
+  const post = vi.spyOn(frame.contentWindow!, 'postMessage')
+  await act(async () => { window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: { token, type: 'ready' } })) })
+  expect(post).toHaveBeenCalledWith(expect.objectContaining({ type: 'load', format: 'cif', text: expect.stringContaining('_atom_site.Cartn_x'), insertionCodes: expect.any(Array) }), '*')
+  expect(post.mock.calls[0]![0].insertionCodes).toEqual(['B'])
+  expect(edit).not.toHaveBeenCalled()
+})
+
+it.each([['model.pdb.gz', en.unsupportedProtein], ['structure-factors.cif', en.invalidProtein]])('shows a notice instead of a model for %s', (fileName, notice) => {
+  const view = render(<ProteinViewer text="data_factors\n_refln.index_h 1\n" fileName={fileName} labels={en} />)
+  expect(screen.getByRole('status').textContent).toBe(notice)
+  expect(view.container.querySelector('iframe')).toBeNull()
+})
 
 it.each([en, zh])('picks ligands securely and retains independent appearance by chain and insertion code', async labels => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })

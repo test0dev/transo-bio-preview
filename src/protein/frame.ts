@@ -136,7 +136,21 @@ export function proteinFrameDocument(token: string): string {
           if (event.source !== parent || !message || message.token !== token) return;
           try {
             if (message.type === 'load' && typeof message.text === 'string' && validOptions(message.options)) {
-              surface = undefined; viewer.clear(); viewer.addModel(message.text, 'pdb'); options = message.options;
+              const format = message.format === undefined ? 'pdb' : message.format;
+              if (format !== 'pdb' && format !== 'cif') return;
+              surface = undefined; viewer.clear();
+              if (format === 'cif') {
+                const model = viewer.addModel(message.text, 'cif', {doAssembly:false});
+                const atoms = model.selectedAtoms({});
+                if (!Array.isArray(message.insertionCodes) || atoms.length !== message.insertionCodes.length) throw new Error('Coordinate count mismatch');
+                const identifier = value => typeof value === 'string' && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
+                atoms.forEach((atom, index) => {
+                  atom.icode = message.insertionCodes[index] || ' ';
+                  atom.chain = identifier(atom.chain); atom.resn = identifier(atom.resn);
+                  atom.chain = !atom.chain || atom.chain === '.' || atom.chain === '?' ? ' ' : atom.chain;
+                });
+              } else viewer.addModel(message.text, 'pdb');
+              options = message.options;
               viewer.setClickable(ligandSelection, true, atom => {
                 const picked = {chain:String(atom.chain || '').trim(), resi:atom.resi, resn:String(atom.resn || '').trim(), icode:String(atom.icode || '').trim()};
                 parent.postMessage({token, type:'ligand-pick', residue:picked}, '*');

@@ -37,6 +37,19 @@ const options = { style: 'cartoon', ligand, ligandStyles: [{ residue: ligand, ap
 const defaultCartoon = { colorfunc: expect.any(Function), hidden: false, thickness: 0.4, widthScale: 1.25, style: 'oval', ribbon: false, arrows: true }
 
 describe('protein frame messages', () => {
+  it('loads normalized CIF with exact insertion codes and rejects unknown formats', () => {
+    const h = harness()
+    const atoms = [{ chain: '.', icode: undefined as string | undefined }, { chain: '"_AB"', resn: '"_LIG"', icode: undefined as string | undefined }]
+    h.viewer.addModel.mockReturnValue({ selectedAtoms: () => atoms })
+    h.send({ type: 'load', text: 'normalized CIF', format: 'cif', insertionCodes: ['', 'B'], options })
+    expect(h.viewer.addModel).toHaveBeenCalledWith('normalized CIF', 'cif', { doAssembly: false })
+    expect(atoms).toEqual([{ chain: ' ', icode: ' ' }, { chain: '_AB', resn: '_LIG', icode: 'B' }])
+    h.send({ type: 'load', text: 'compressed', format: 'gz', options })
+    expect(h.viewer.addModel).toHaveBeenCalledTimes(1)
+    h.send({ type: 'load', text: 'normalized CIF', format: 'cif', insertionCodes: [], options })
+    expect(h.parent.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error' }), '*')
+  })
+
   it('reports clicked non-water ligands with exact identity without moving the view', () => {
     const h = harness()
     h.send({ type: 'load', text: 'coordinates', options })

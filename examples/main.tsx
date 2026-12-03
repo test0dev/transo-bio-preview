@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { proteinFormat } from '../src/protein/formats.ts'
 import type { ProteinDraft } from '@transo/transo-bio-preview/pdb'
 import type { MarkdownDraft } from '@transo/transo-bio-preview/markdown'
 const MoleculeTable = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/csv')).MoleculeTable }))
+const ProteinViewer = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/pdb')).ProteinViewer }))
 const ProteinEditor = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/pdb')).ProteinEditor }))
 const MarkdownEditor = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/markdown')).MarkdownEditor }))
 import { loadPublicStructure, type StructureLoader } from '../src/csv/interactions.ts'
@@ -17,7 +19,8 @@ const localStructure: StructureLoader = async (accession, signal) => {
   return response.text()
 }
 
-type Source = { name: string; text: string; kind: 'csv' | 'pdb' | 'markdown' }
+const structureSamples = ['pdb', 'ent', 'cif', 'mmcif', 'xml'] as const
+type Source = { name: string; text: string; kind: 'csv' | 'pdb' | 'structure' | 'markdown' }
 function App() {
   const [source, setSource] = useState<Source>()
   const [draft, setDraft] = useState<ProteinDraft>()
@@ -26,7 +29,8 @@ function App() {
   const request = useRef(0)
   useEffect(() => {
     const path = window.location.pathname
-    const sample = path === '/examples/molecules/atorvastatin' ? ['atorvastatin_analog_designs.csv', 'csv'] as const
+    const formatSample = structureSamples.find(extension => path === `/examples/protein/formats/${extension}`)
+    const sample = formatSample !== undefined ? [`formats/3VW9.${formatSample === 'ent' ? 'pdb' : formatSample === 'mmcif' ? 'cif' : formatSample}`, proteinFormat(`file.${formatSample}`) === 'pdb' ? 'pdb' : 'structure'] as const : path === '/examples/molecules/atorvastatin' ? ['atorvastatin_analog_designs.csv', 'csv'] as const
       : path === '/examples/protein' ? ['1ubq.pdb', 'pdb'] as const
       : path === '/examples/protein/urat1' ? ['9IRX.pdb', 'pdb'] as const
       : path === '/examples/interactions/urat1' ? ['urat1_ligand_interactions.csv', 'csv'] as const
@@ -38,19 +42,20 @@ function App() {
       if (!response.ok) throw new Error('sample unavailable')
       return response.text()
     }).then(text => {
-      if (request.current === revision) setSource({ name: sample[0], kind: sample[1], text })
+      if (request.current === revision) setSource({ name: formatSample === undefined ? sample[0] : `3VW9.${formatSample}`, kind: sample[1], text })
     }, () => { if (!controller.signal.aborted && request.current === revision) setError(true) })
     return () => controller.abort()
   }, [])
   const openFile = (file: File | undefined): void => {
     if (file === undefined) return
     const lower = file.name.toLowerCase()
-    const kind = lower.endsWith('.pdb') ? 'pdb' : lower.endsWith('.csv') ? 'csv' : lower.endsWith('.md') || lower.endsWith('.markdown') ? 'markdown' : undefined
+    const format = proteinFormat(file.name)
+    const kind = format === 'pdb' ? 'pdb' : format !== undefined ? 'structure' : lower.endsWith('.csv') ? 'csv' : lower.endsWith('.md') || lower.endsWith('.markdown') ? 'markdown' : undefined
     if (kind === undefined) { setError(true); return }
     const revision = ++request.current
     void file.arrayBuffer().then(bytes => {
       if (request.current !== revision) return
-      const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'pdb', fatal: kind === 'pdb' }).decode(bytes)
+      const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'pdb' || kind === 'structure', fatal: kind === 'pdb' || kind === 'structure' }).decode(bytes)
       setDraft(undefined)
       setMarkdownDraft(undefined)
       setSource({ name: file.name, text, kind })
@@ -74,8 +79,9 @@ function App() {
     {tab === 'pdb' && <nav className="options" aria-label={en.protein}>
       <a href="/examples/protein" aria-current={path === '/examples/protein' ? 'page' : undefined}>1UBQ</a>
       <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1</a>
+      {structureSamples.map(extension => <a key={extension} href={`/examples/protein/formats/${extension}`} aria-current={path === `/examples/protein/formats/${extension}` ? 'page' : undefined}>3VW9 .{extension}</a>)}
     </nav>}
-    {tab !== 'markdown' && <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb" onChange={event => openFile(event.target.files?.[0])} /></label>
+    {tab !== 'markdown' && <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml" onChange={event => openFile(event.target.files?.[0])} /></label>
     {error && <p role="alert">{en.fileError}</p>}
     {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>}
     {source?.kind === 'pdb' && draft?.validText !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(draft.validText)}`} download={source.name}>{en.downloadEdited}</a>}
@@ -87,7 +93,7 @@ function App() {
           key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={markdownDraft}
           edit={(next, valid) => setMarkdownDraft({ text: next, validText: valid ? next : markdownDraft?.validText, status: valid ? 'local' : 'invalid', writing: false })} /></section>
         <section className="markdownPane"><h2>Preview</h2><MarkdownPreview text={markdownText} /></section>
-      </div> : <ProteinEditor
+      </div> : source.kind === 'structure' ? <ProteinViewer text={source.text} fileName={source.name} labels={en} /> : <ProteinEditor
         key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={draft}
         edit={(next, valid) => setDraft(previous => ({ text: next, validText: valid ? next : previous?.validText, status: valid ? 'local' : 'invalid', writing: false }))} />}</Suspense></>}
   </main>
