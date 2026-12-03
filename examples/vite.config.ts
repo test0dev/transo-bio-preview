@@ -9,7 +9,7 @@ export default defineConfig({
   root: packageRoot,
   esbuild: false,
   // Shared source and tests are outside the examples npm project.
-  server: { fs: { allow: [packageRoot] } },
+  server: { port: 5193, fs: { allow: [packageRoot] } },
   plugins: [{
     // Vite root is the package root, so bare imports in src/ and tests/ never walk into examples/node_modules.
     name: 'resolve-from-examples', enforce: 'pre',

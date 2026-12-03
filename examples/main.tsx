@@ -22,13 +22,13 @@ const localStructure: StructureLoader = async (accession, signal) => {
 const structureSamples = ['pdb', 'ent', 'cif', 'mmcif', 'xml'] as const
 type Source = { name: string; text: string; kind: 'csv' | 'pdb' | 'structure' | 'markdown' }
 function App() {
+  const path = ['/', '/examples', '/examples/'].includes(window.location.pathname) ? '/examples/molecules/atorvastatin' : window.location.pathname
   const [source, setSource] = useState<Source>()
   const [draft, setDraft] = useState<ProteinDraft>()
   const [markdownDraft, setMarkdownDraft] = useState<MarkdownDraft>()
   const [error, setError] = useState(false)
   const request = useRef(0)
   useEffect(() => {
-    const path = window.location.pathname
     const formatSample = structureSamples.find(extension => path === `/examples/protein/formats/${extension}`)
     const sample = formatSample !== undefined ? [`formats/3VW9.${formatSample === 'ent' ? 'pdb' : formatSample === 'mmcif' ? 'cif' : formatSample}`, proteinFormat(`file.${formatSample}`) === 'pdb' ? 'pdb' : 'structure'] as const : path === '/examples/molecules/atorvastatin' ? ['atorvastatin_analog_designs.csv', 'csv'] as const
       : path === '/examples/protein' ? ['1ubq.pdb', 'pdb'] as const
@@ -62,7 +62,6 @@ function App() {
       setError(false)
     }).catch(() => { if (request.current === revision) setError(true) })
   }
-  const path = window.location.pathname
   const tab = path.startsWith('/examples/protein') ? 'pdb'
     : path.startsWith('/examples/molecules') ? 'molecules'
     : path.startsWith('/examples/interactions') ? 'interactions'
@@ -77,8 +76,8 @@ function App() {
       <a href="/examples/markdown" aria-current={tab === 'markdown' ? 'page' : undefined}>{en.markdownTitle}</a>
     </nav>
     {tab === 'pdb' && <nav className="options" aria-label={en.protein}>
-      <a href="/examples/protein" aria-current={path === '/examples/protein' ? 'page' : undefined}>1UBQ</a>
-      <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1</a>
+      <a href="/examples/protein" aria-current={path === '/examples/protein' ? 'page' : undefined}>1UBQ .pdb</a>
+      <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1 .pdb</a>
       {structureSamples.map(extension => <a key={extension} href={`/examples/protein/formats/${extension}`} aria-current={path === `/examples/protein/formats/${extension}` ? 'page' : undefined}>3VW9 .{extension}</a>)}
     </nav>}
     {tab !== 'markdown' && <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml" onChange={event => openFile(event.target.files?.[0])} /></label>
