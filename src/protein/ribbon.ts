@@ -1,5 +1,6 @@
 /** Cross-sections supported by the local 3Dmol ribbon renderer. */
 export type RibbonShape = 'oval' | 'rectangle' | 'edged'
+/** Color assignment used when drawing a ribbon. */
 export type RibbonColor = 'secondary' | 'chain' | 'single' | 'spectrum'
 
 /** MOE-inspired red helices, yellow sheets and cool pale-blue coils. */
@@ -17,6 +18,8 @@ export const ribbonDefaults = { widthScale: 1.25, thickness: 0.4, shape: 'oval',
  * Scaling the final side vector keeps helix/coil proportions and arrowheads.
  * The guard and real geometry tests make an incompatible runtime upgrade fail
  * explicitly instead of silently ignoring the width control.
+ * @param source - bundled 3Dmol runtime text.
+ * @returns runtime text with configurable ribbon width.
  */
 export function scaleRibbonRuntime(source: string): string {
   const sideVector = /(([$\w]+)\.style\.cartoon\.ribbon\?[\s\S]*?),([$\w]+)\.multiplyScalar\(([$\w]+)\),/gu
