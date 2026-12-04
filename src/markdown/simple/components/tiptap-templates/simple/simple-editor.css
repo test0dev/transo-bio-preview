@@ -12,7 +12,7 @@
   scrollbar-color: var(--tt-scrollbar-color) transparent;
 }
 
-/* Toolbar dimensions adapted from Orca (MIT). See licenses/Orca.txt. */
+/* Toolbar dimensions adapted from Orca (MIT). See licenses/THIRD_PARTY_NOTICES.txt. */
 .simple-editor-toolbar.tiptap-toolbar[data-variant="fixed"] {
   --toolbar-divider: var(--dsw-alias-border-l2, var(--tt-border-color));
   position: sticky;

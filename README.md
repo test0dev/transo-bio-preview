@@ -11,6 +11,8 @@ English | [中文](README.zh.md)
 
 Local CSV molecule and protein structure previews for Transo. The standalone examples and DSH adapter use the same React viewers; CSV contents remain local; recognized interaction tables download only their public PDB accession from RCSB. The DSH adapter receives bytes from the existing authorized document preview.
 
+The package includes [third-party notices for Orca and 3Dmol.js](licenses/THIRD_PARTY_NOTICES.txt).
+
 ## Table of Contents
 
 - [React modules](#react-modules)

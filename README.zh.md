@@ -11,6 +11,8 @@ kind: "package-bundle"
 
 为 Transo 提供本地 CSV 分子及蛋白结构预览。独立示例和 DSH 适配器共用 React 查看器；CSV 内容留在本地；识别到相互作用表时，仅向 RCSB 请求公开 PDB 编号对应的结构。DSH 适配器使用现有已授权文档预览提供的字节。
 
+安装包附有 [Orca 和 3Dmol.js 的第三方许可声明](licenses/THIRD_PARTY_NOTICES.txt)。
+
 ## 目录
 
 - [React 模块](#react-modules)
