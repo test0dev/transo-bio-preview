@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Bio Preview",
+    "description": "View SMILES from CSV files as 2D molecular structures and explore protein structures in 3D from PDB or mmCIF files.",
+    "detail": "README.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "生物数据预览",
+    "description": "查看 CSV 中 SMILES 对应的二维分子结构，打开 PDB 或 mmCIF 文件浏览蛋白质的三维结构。",
+    "detail": "README.zh.md"
+  }
+}
