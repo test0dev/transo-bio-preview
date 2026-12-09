@@ -34,7 +34,8 @@ function App() {
       : path === '/examples/protein' ? ['1ubq.pdb', 'pdb'] as const
       : path === '/examples/protein/urat1' ? ['9IRX.pdb', 'pdb'] as const
       : path === '/examples/interactions/urat1' ? ['urat1_ligand_interactions.csv', 'csv'] as const
-      : path === '/examples/markdown' ? ['notes.md', 'markdown'] as const : undefined
+      : path === '/examples/markdown' ? ['full-markdown-coverage.md', 'markdown'] as const
+      : path === '/examples/markdown/notes' ? ['notes.md', 'markdown'] as const : undefined
     if (sample === undefined) return
     const revision = ++request.current
     const controller = new AbortController()
@@ -80,11 +81,15 @@ function App() {
       <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1 .pdb</a>
       {structureSamples.map(extension => <a key={extension} href={`/examples/protein/formats/${extension}`} aria-current={path === `/examples/protein/formats/${extension}` ? 'page' : undefined}>3VW9 .{extension}</a>)}
     </nav>}
-    {tab !== 'markdown' && <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml" onChange={event => openFile(event.target.files?.[0])} /></label>
+    {tab === 'markdown' && <nav className="options" aria-label={en.markdownTitle}>
+      <a href="/examples/markdown" aria-current={path === '/examples/markdown' ? 'page' : undefined}>Full coverage .md</a>
+      <a href="/examples/markdown/notes" aria-current={path === '/examples/markdown/notes' ? 'page' : undefined}>Notes .md</a>
+    </nav>}
+    <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml,.md,.markdown" onChange={event => openFile(event.target.files?.[0])} /></label>
     {error && <p role="alert">{en.fileError}</p>}
     {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>}
     {source?.kind === 'pdb' && draft?.validText !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(draft.validText)}`} download={source.name}>{en.downloadEdited}</a>}
-    </div>}
+    </div>
     {source?.kind === 'pdb' && <p className="fileNotice">{en.editLocalNotice}</p>}
     {source !== undefined && <>
       <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} loadStructure={path === '/examples/interactions/urat1' ? localStructure : undefined} /> : source.kind === 'markdown' && markdownText !== undefined ? <div className="markdownSplit">

@@ -4,11 +4,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
 import type { DocumentPreviewProps } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback } from 'react'
 import { hasSmilesColumn, parseCsv } from '../csv/parse.ts'
 import { interactionStructures } from '../csv/interactions.ts'
 import { proteinFormat, isPdbml } from '../protein/formats.ts'
 import { en, zh, type BioExplorerLabels } from '../locale.ts'
+import { markdownImageSource } from './markdown-images.ts'
 
 const molecule = '@transo/transo-bio-preview/molecule'
 const protein = '@transo/transo-bio-preview/protein'
@@ -29,14 +30,17 @@ const ProteinEditor = lazy(async () => ({ default: (await import('../protein/Pro
 const MarkdownEditor = lazy(async () => ({ default: (await import('../markdown/MarkdownEditor.tsx')).MarkdownEditor }))
 
 type Props = DocumentPreviewProps & PropsLocale<'transoBioExplorer'>
-function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pdb' | 'markdown' }) {
+function Body({ content, resourceAddress, t, kind, resolveImage }: Props & {
+  kind: 'csv' | 'pdb' | 'markdown'
+  resolveImage?: ((source: string) => string | undefined) | undefined
+}) {
   if (content.kind !== 'bytes') return null
   const labels = Object.fromEntries((Object.keys(en) as Array<keyof BioExplorerLabels>).map(key => [key, t(key)])) as BioExplorerLabels
   const text = new TextDecoder('utf-8', { ignoreBOM: kind === 'markdown' || (kind === 'pdb' && content.editor !== undefined) }).decode(content.data)
   const fileName = decodeURIComponent(resourceAddress.split('/').at(-1) ?? resourceAddress)
   return <Suspense fallback={<p>{labels.loading}</p>}>
     {kind === 'csv' ? <MoleculeTable text={text} fileName={fileName} labels={labels} /> : kind === 'markdown'
-      ? <MarkdownEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />
+      ? <MarkdownEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} resolveImage={resolveImage} {...content.editor} />
       : content.editor === undefined || proteinFormat(fileName) !== 'pdb'
       ? <ProteinViewer text={text} fileName={fileName} labels={labels} />
       : <ProteinEditor key={resourceAddress} text={text} fileName={fileName} labels={labels} {...content.editor} />}
@@ -44,7 +48,11 @@ function Body({ content, resourceAddress, t, kind }: Props & { kind: 'csv' | 'pd
 }
 function MoleculeBody(props: Props) { return <Body {...props} kind="csv" /> }
 function ProteinBody(props: Props) { return <Body {...props} kind="pdb" /> }
-function MarkdownBody(props: Props) { return <Body {...props} kind="markdown" /> }
+function MarkdownBody(props: Props) {
+  const absolutePath = props.useResource<'file'>(props.resourceAddress).value?.absolutePath
+  const resolveImage = useCallback((source: string) => markdownImageSource(document.baseURI, absolutePath, source), [absolutePath])
+  return <Body {...props} kind="markdown" resolveImage={resolveImage} />
+}
 
 /** Required client registries. */
 export const inject = ['slots', 'locale', 'documentPreviews']

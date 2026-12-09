@@ -2,6 +2,9 @@
 export const en = {
   moleculeTitle: 'Molecules', proteinTitle: 'Protein structure', markdownTitle: 'Markdown editor',
   markdownEditor: 'Markdown editor', bodyText: 'Body text', heading1: 'Heading 1', heading2: 'Heading 2', heading3: 'Heading 3',
+  markdownEditCopy: 'Edit a copy', markdownDownloadCopy: 'Download Markdown copy',
+  markdownCopyNotice: 'Copy edits stay on this page. Download the Markdown copy to keep them.',
+  markdownCopyDownloadFailed: 'Unable to download the Markdown copy. Your edits remain on this page. Try again.',
   bold: 'Bold', italic: 'Italic', strike: 'Strikethrough', bulletList: 'Bullet list', numberedList: 'Numbered list', checklist: 'Checklist',
   markdownLink: 'Link', markdownImage: 'Add image', moreBlocks: 'More blocks', quote: 'Quote', codeBlock: 'Code block', horizontalRule: 'Horizontal rule',
   markdownImageCount: 'Select up to {count} images at a time.', markdownImageType: 'Select an image file.',
@@ -48,6 +51,9 @@ export type BioExplorerLabels = { readonly [K in keyof typeof en]: string }
 export const zh: BioExplorerLabels = {
   moleculeTitle: '分子', proteinTitle: '蛋白质结构', markdownTitle: 'Markdown 编辑器',
   markdownEditor: 'Markdown 编辑器', bodyText: '正文', heading1: '标题 1', heading2: '标题 2', heading3: '标题 3',
+  markdownEditCopy: '编辑副本', markdownDownloadCopy: '下载 Markdown 副本',
+  markdownCopyNotice: '副本的修改保留在本页。请下载 Markdown 副本以保存修改。',
+  markdownCopyDownloadFailed: '无法下载 Markdown 副本，修改仍保留在本页。请重试。',
   bold: '粗体', italic: '斜体', strike: '删除线', bulletList: '无序列表', numberedList: '有序列表', checklist: '待办列表',
   markdownLink: '链接', markdownImage: '添加图片', moreBlocks: '更多', quote: '引用', codeBlock: '代码块', horizontalRule: '分隔线',
   markdownImageCount: '一次最多选择 {count} 张图片。', markdownImageType: '请选择图片文件。',

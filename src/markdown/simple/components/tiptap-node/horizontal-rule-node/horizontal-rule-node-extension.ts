@@ -1,5 +1,5 @@
 import { mergeAttributes } from "@tiptap/react"
-import TiptapHorizontalRule from "@tiptap/extension-horizontal-rule"
+import { HorizontalRule as TiptapHorizontalRule } from "@tiptap/extension-horizontal-rule"
 
 export const HorizontalRule = TiptapHorizontalRule.extend({
   renderHTML() {

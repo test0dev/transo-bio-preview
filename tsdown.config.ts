@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { esmExternalRequirePlugin } from 'rolldown/plugins'
 import { Rolldown, type UserConfig } from 'tsdown'
 import { clientBundle } from '../../client/tsdown.client.ts'
 
@@ -74,7 +75,9 @@ export default (options: Parameters<typeof bundle>[0]): UserConfig[] => bundle(o
     name: `@transo/transo-bio-preview/${module}`,
     entry: { [module]: `${emitted ? 'lib/types' : 'src'}/${module}/index.${emitted ? 'js' : 'ts'}` },
     format: 'esm' as const,
-    plugins: [interactionImport(true), assets, standalonePlugins],
+    // The ESM require plugin handles React imports; bundle the remaining viewer dependencies.
+    deps: { alwaysBundle: () => true },
+    plugins: [esmExternalRequirePlugin({ external: ['react', 'react-dom', 'react/jsx-runtime'] }), interactionImport(true), assets, standalonePlugins],
     outputOptions: {
       ...config.outputOptions,
       codeSplitting: false,

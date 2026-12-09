@@ -3,7 +3,8 @@
   height: auto;
   display: block;
 }
-.tiptap.ProseMirror > img:not([data-type=emoji] img) {
+.tiptap.ProseMirror > img:not([data-type=emoji] img),
+.tiptap.ProseMirror .markdown-image > img {
   margin: 2rem 0;
   outline: 0.125rem solid transparent;
   border-radius: var(--tt-radius-xs, 0.25rem);
