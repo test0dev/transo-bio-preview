@@ -3,11 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MarkdownEditor } from '@transo/transo-bio-preview/markdown'
 import { MoleculeTable, parseCsv, hasSmilesColumn, interactionStructures, en as csvLabels, zh as csvZh } from '@transo/transo-bio-preview/csv'
 import { ProteinViewer, pdbInfo, pdbDetails, en as pdbLabels, zh as pdbZh } from '@transo/transo-bio-preview/pdb'
-
-assert.equal(typeof MarkdownEditor, 'function')
 
 const csv = await readFile(new URL('../../examples/public/samples/atorvastatin_analog_designs.csv', import.meta.url), 'utf8')
 const pdb = await readFile(new URL('../../examples/public/samples/1ubq.pdb', import.meta.url), 'utf8')

@@ -60,10 +60,6 @@ PDB files show atom count, title, chains and non-water HETATM ligand choices. Pr
 
 Writable DSH workspace `.pdb` and `.ent` files open the Atom table tab below the model. Switch to PDB source for a full-width scrolling editor. Each switch briefly shows a loading indicator before opening the selected view with the current draft and table page. The table shows 50 atoms per page. Press Enter or leave a cell to edit X/Y/Z, occupancy, or B factor without shifting other PDB columns or records. The source editor updates the table and model after all atom coordinates parse and at least one atom remains. The last valid model stays visible while the source is invalid. Valid edits save automatically to the original file, and conflicts or failed saves keep the draft. Outside files and Sessions without a writable policy remain viewable.
 
-`.md` and `.markdown` files open in the Tiptap Markdown editor with the complete file loaded. It is editable and ranks ahead of the built-in Markdown renderer, which remains available from the viewer menu. Unloading the plugin restores that built-in renderer.
-
-The editor's image button opens the file picker and embeds the selected images at the cursor.
-
 For standalone examples, install Node.js and run from the repository root:
 
 ```sh
