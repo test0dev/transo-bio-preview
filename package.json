@@ -1,6 +1,6 @@
 {
   "name": "@transo/transo-bio-preview",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "packageManager": "pnpm@10.33.4",
   "description": "View SMILES from CSV files as 2D molecular structures and explore protein structures in 3D from PDB or mmCIF files.",
