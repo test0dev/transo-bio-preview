@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   sync:
+    name: sync-to-bucket
     if: github.repository_owner == 'test0dev' && github.repository != 'test0dev/transo-plugin-template' && github.event.repository.visibility == 'public' && !github.event.repository.fork && !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -45,6 +46,7 @@ jobs:
             'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
 
   notify:
+    name: notify-transo-plugin-repo
     needs: sync
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions: {}
