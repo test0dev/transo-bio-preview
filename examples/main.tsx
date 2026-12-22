@@ -6,9 +6,10 @@ const MoleculeTable = lazy(async () => ({ default: (await import('@transo/transo
 const ProteinViewer = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/pdb')).ProteinViewer }))
 const ProteinEditor = lazy(async () => ({ default: (await import('@transo/transo-bio-preview/pdb')).ProteinEditor }))
 import { loadPublicStructure, type StructureLoader } from '../src/csv/interactions.ts'
-import { en } from '../src/locale.ts'
+import { en, zh } from '../src/locale.ts'
 import './style.css'
 
+const labels = navigator.language.startsWith('zh') ? zh : en
 const localStructure: StructureLoader = async (accession, signal) => {
   if (accession !== '9IRX' && accession !== '9IRW') return loadPublicStructure(accession, signal)
   const response = await fetch(`/samples/${accession}.pdb`, { signal })
@@ -61,25 +62,25 @@ function App() {
     : path.startsWith('/examples/interactions') ? 'interactions' : undefined
   return <main>
     <header><h1>Transo Bio Preview</h1></header>
-    <nav className="tabs" aria-label={en.examples}>
-      <a href="/examples/molecules/atorvastatin" aria-current={tab === 'molecules' ? 'page' : undefined}>{en.molecules}</a>
-      <a href="/examples/protein" aria-current={tab === 'pdb' ? 'page' : undefined}>{en.protein}</a>
-      <a href="/examples/interactions/urat1" aria-current={tab === 'interactions' ? 'page' : undefined}>{en.interactions}</a>
+    <nav className="tabs" aria-label={labels.examples}>
+      <a href="/examples/molecules/atorvastatin" aria-current={tab === 'molecules' ? 'page' : undefined}>{labels.molecules}</a>
+      <a href="/examples/protein" aria-current={tab === 'pdb' ? 'page' : undefined}>{labels.protein}</a>
+      <a href="/examples/interactions/urat1" aria-current={tab === 'interactions' ? 'page' : undefined}>{labels.interactions}</a>
     </nav>
-    {tab === 'pdb' && <nav className="options" aria-label={en.protein}>
+    {tab === 'pdb' && <nav className="options" aria-label={labels.protein}>
       <a href="/examples/protein" aria-current={path === '/examples/protein' ? 'page' : undefined}>1UBQ .pdb</a>
       <a href="/examples/protein/urat1" aria-current={path === '/examples/protein/urat1' ? 'page' : undefined}>URAT1 .pdb</a>
       {structureSamples.map(extension => <a key={extension} href={`/examples/protein/formats/${extension}`} aria-current={path === `/examples/protein/formats/${extension}` ? 'page' : undefined}>3VW9 .{extension}</a>)}
     </nav>}
-    <div className="fileControls"><label>{en.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml" onChange={event => openFile(event.target.files?.[0])} /></label>
-    {error && <p role="alert">{en.fileError}</p>}
-    {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{en.download}</a>}
-    {source?.kind === 'pdb' && draft?.validText !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(draft.validText)}`} download={source.name}>{en.downloadEdited}</a>}
+    <div className="fileControls"><label>{labels.chooseFile}<input type="file" accept=".csv,.pdb,.ent,.cif,.mmcif,.xml" onChange={event => openFile(event.target.files?.[0])} /></label>
+    {error && <p role="alert">{labels.fileError}</p>}
+    {source !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(source.text)}`} download={source.name}>{labels.download}</a>}
+    {source?.kind === 'pdb' && draft?.validText !== undefined && <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(draft.validText)}`} download={source.name}>{labels.downloadEdited}</a>}
     </div>
-    {source?.kind === 'pdb' && <p className="fileNotice">{en.editLocalNotice}</p>}
+    {source?.kind === 'pdb' && <p className="fileNotice">{labels.editLocalNotice}</p>}
     {source !== undefined && <>
-      <Suspense fallback={<p>{en.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={en} loadStructure={path === '/examples/interactions/urat1' ? localStructure : undefined} /> : source.kind === 'structure' ? <ProteinViewer text={source.text} fileName={source.name} labels={en} /> : <ProteinEditor
-        key={source.name + source.text} text={source.text} fileName={source.name} labels={en} draft={draft}
+      <Suspense fallback={<p>{labels.loading}</p>}>{source.kind === 'csv' ? <MoleculeTable text={source.text} fileName={source.name} labels={labels} loadStructure={path === '/examples/interactions/urat1' ? localStructure : undefined} /> : source.kind === 'structure' ? <ProteinViewer text={source.text} fileName={source.name} labels={labels} /> : <ProteinEditor
+        key={source.name + source.text} text={source.text} fileName={source.name} labels={labels} draft={draft}
         edit={(next, valid) => setDraft(previous => ({ text: next, validText: valid ? next : previous?.validText, status: valid ? 'local' : 'invalid', writing: false }))} />}</Suspense></>}
   </main>
 }

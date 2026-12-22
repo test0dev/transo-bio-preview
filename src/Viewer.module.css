@@ -89,8 +89,6 @@
 .card h3 { margin: 0 0 8px; font-size: inherit; font-weight: 500; }
 .card code { font-size: 12px; }
 .molecule { width: 180px; max-width: 100%; height: 120px; object-fit: contain; display: block; }
-.proteinFrame { display: block; width: 100%; height: clamp(320px, 55vh, 560px); border: 0; }
-.proteinTitle { font-size: inherit; font-weight: 500; overflow-wrap: anywhere; }
 .interactionLayout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 12px; }
 .structurePane, .interactionPane { min-width: 0; }
 .structurePane > .viewer { padding: 0; }
@@ -101,23 +99,6 @@
 .structureStatus { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 @container (max-width: 900px) { .interactionLayout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .interactionLayout { grid-template-columns: minmax(0, 1fr); } }
-.proteinMetadata { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.proteinMetadata p { margin: 0; }
-.proteinViewer .proteinTitle { margin: 4px 0; }
-.proteinControls { margin-block: 8px; gap: 6px 8px; }
-.proteinControls select { max-width: min(260px, 100%); }
-.ligandControls { min-width: 0; margin: 8px 0; padding: 8px 12px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 8px; }
-.ligandControls legend { padding: 0 4px; font-weight: 500; }
-.ligandControls p { margin: 0 0 8px; color: var(--dsw-alias-label-secondary, #55666d); font-size: 12px; }
-.ligandControls .controls { margin: 0; }
-.colorPicker { width: 40px; height: 30px; padding: 2px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 6px; background: var(--dsw-alias-bg-layer-2, #fff); cursor: pointer; }
-.rangeControl input { width: 120px; margin: 0; }
-.rangeControl output { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
-.surfaceLegend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-block: 8px; }
-.surfaceLegend > span { display: inline-flex; align-items: center; gap: 4px; }
-.surfaceLegend i { width: 10px; height: 10px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 2px; }
-.surfaceLegend .surfaceGradient { width: 100px; height: 10px; border: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); border-radius: 2px; }
-.proteinViewer .gestures { margin: 4px 0 8px; }
 .previewTabs {
   display: inline-flex;
   flex-wrap: wrap;
@@ -139,6 +120,206 @@
   background: var(--dsw-alias-bg-layer-3, #fff);
   box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l2, #b8c7c2);
   font-weight: 500;
+}
+.proteinViewer {
+  --panel: var(--dsw-alias-bg-layer-2, #fff);
+  --muted: var(--dsw-alias-label-secondary, #57666d);
+  --rule: color-mix(in srgb, currentColor 13%, transparent);
+  --soft: color-mix(in srgb, var(--muted) 7%, var(--panel));
+  --accent: #137769;
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  --field-width: 61%;
+  accent-color: var(--accent);
+}
+body[data-ds-dark-theme] .proteinViewer { --accent: #6bd7c0; color-scheme: dark; }
+.workbench { border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.workbench svg { flex: none; }
+.workbench :is(button, select, summary, input:not(:disabled)) { cursor: pointer; }
+.workbench :is(button, select, input, summary):focus-visible, .viewTools label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.workbench button, .workbench select { border: 1px solid var(--rule); }
+.structureHeader, .identity, .exportControls, .viewTools, .viewTools > div, .workbench button, .groupHeading, .groupHeading h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.structureHeader {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.identity { flex: 1 1 330px; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.modelIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--tint);
+}
+.modelIcon svg { width: 24px; height: 24px; }
+.proteinTitle { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.4; }
+.proteinMetadata { display: flex; flex-wrap: wrap; column-gap: 12px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.proteinMetadata p, .canvasFooter .gestures, .controlGroup p { margin: 0; }
+.exportControls { flex-wrap: wrap; gap: 8px 16px; }
+.exportControls label { color: var(--muted); cursor: pointer; }
+.exportControls input { margin: 0; width: 15px; height: 15px; }
+.exportControls button { background: #137769; color: white; padding: 7px 14px; border: 0; font-weight: 500; }
+.exportControls button:hover { background: #0c6459; }
+.workspace { display: flex; height: clamp(580px, 68vh, 720px); }
+.stage { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.viewTools { justify-content: space-between; flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
+.viewTools > div { flex-wrap: wrap; gap: 4px; }
+.viewTools button, .viewTools label { border: none; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+.viewTools label { position: relative; }
+.viewTools label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.viewTools :is(button, label):hover, .appearanceFields button:hover { background: var(--soft); }
+.viewTools label:has(:checked), .viewTools button[aria-expanded='true'] { background: var(--tint); color: var(--accent); }
+.viewport { min-height: 0; flex: 1; position: relative; }
+.viewport [role='alert'] { position: absolute; inset: auto 12px 12px; padding: 10px; background: var(--panel); }
+.proteinFrame { display: block; width: 100%; height: 100%; border: 0; }
+.canvasFooter, .surfaceLegend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.canvasFooter { padding: 12px 20px; color: var(--muted); font-size: 12px; }
+.canvasFooter .gestures { margin-inline-start: auto; }
+.surfaceLegend > span, .ligandControls summary span { display: inline-flex; align-items: center; gap: 6px; }
+.surfaceLegend i, .ligandControls i { width: 10px; height: 10px; box-shadow: inset 0 0 0 1px var(--rule); border-radius: 50%; }
+.surfaceLegend .surfaceGradient { width: 76px; height: 8px; border-radius: 2px; }
+.inspector {
+  box-sizing: border-box;
+  width: clamp(334px, 30%, 376px);
+  overflow: auto;
+  border-inline-start: 1px solid var(--rule);
+  scrollbar-width: thin;
+}
+.controlGroup, .appearanceFields { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+.controlGroup { padding: 18px 20px; }
+.controlGroup + .controlGroup { border-top: 1px solid var(--rule); }
+.groupHeading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px; }
+.groupHeading h4 { margin: 0; gap: 8px; font-size: 14px; font-weight: 500; }
+.groupHeading h4 svg { color: var(--accent); width: 18px; height: 18px; }
+.inspector label { justify-content: space-between; min-height: 24px; gap: 8px; color: var(--muted); }
+.groupHeading label, .controlGroup p { font-size: 12px; color: var(--muted); }
+.inspector select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: var(--field-width);
+  padding: 6px 8px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+.inspector select:hover:not(:disabled) { border-color: var(--muted); }
+.inspector label:has(:disabled) { opacity: 0.55; }
+.inspector label:has(input[type='checkbox']:enabled) { cursor: pointer; }
+.inspector input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  box-sizing: border-box;
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--muted) 34%, var(--panel));
+}
+.inspector input[type='checkbox']::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 2px #0002;
+}
+.inspector input[type='checkbox']:checked { background: var(--accent); }
+.inspector input[type='checkbox']:checked::before { margin-inline-start: auto; }
+.inspector .previewTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border: none; border-radius: 8px; background: var(--soft); }
+.inspector .previewTabs button { justify-content: center; padding: 5px; border-radius: 6px; }
+.inspector .previewTabs button:hover { color: inherit; }
+.inspector .previewTabs button[aria-selected='true'] { color: var(--accent); background: var(--panel); box-shadow: 0 1px 4px #0002; }
+.inspector .rangeControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--field-width) - 66px) 58px;
+}
+.rangeControl input {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat left center,
+    linear-gradient(var(--rule), var(--rule)) no-repeat left center;
+}
+.rangeControl input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+}
+.rangeControl output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary, #243136);
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.colorPicker { width: 48px; height: 28px; padding: 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+.ligandControls summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--soft);
+  list-style: none;
+}
+.ligandControls summary::-webkit-details-marker { display: none; }
+.ligandControls summary:hover { background: var(--tint); }
+.ligandControls summary span { color: var(--muted); }
+.ligandControls[open] summary svg { transform: rotate(180deg); }
+.appearanceFields { margin-top: 12px; }
+.appearanceFields button { justify-content: center; }
+@media (max-height: 910px) {
+  .controlGroup { row-gap: 8px; padding-block: 14px; }
+}
+@container (max-width: 780px) {
+  .workspace { height: auto; flex-direction: column; }
+  .inspector { width: 100%; border-inline-start: 0; border-top: 1px solid var(--rule); }
+  .structureHeader, .controlGroup, .canvasFooter { padding: 14px 16px; }
+  .viewTools { padding: 8px; }
+  .viewTools > div { gap: 0; }
+  .viewTools button, .viewTools label { padding: 6px; }
+  .stage { flex: none; }
+  .viewport { flex: none; height: clamp(260px, min(80cqi, 44vh), 420px); }
+  .canvasFooter { justify-content: center; }
+  .canvasFooter .gestures { margin-inline-start: 0; text-align: center; }
+}
+@container (max-width: 440px) {
+  .viewTools { gap: 2px; }
+  .viewTools > button span { display: none; }
+  .viewTools > button { padding: 8px; }
+  .viewTools > div :is(button, label) { padding: 6px; gap: 4px; }
+  .viewTools > div { justify-content: center; }
+  .structureHeader { gap: 10px; }
+  .exportControls { width: 100%; justify-content: space-between; }
+  .identity { gap: 8px; }
+  .modelIcon { width: 32px; height: 32px; }
+  .proteinTitle { font-size: 14px; }
+}
+@container (max-width: 342px) {
+  .viewTools > div svg { display: none; }
+  .controlGroup { padding: 12px; }
+  .ligandPicker select { width: calc(100% - 56px); }
+  .ligandControls summary { flex-wrap: wrap; }
 }
 .pdbEditor { border-top: 0.5px solid var(--dsw-alias-border-l2, #b8c7c2); }
 .pdbEditView { min-width: 0; margin-block-start: 8px; }

@@ -85,7 +85,7 @@ export function proteinFrameDocument(token: string): string {
             : options.ligand ? {hetflag:false, within:{distance:5, sel:residue(options.ligand)}, byres:true} : undefined;
           if (pocket && (options.residues === undefined || options.residues.length > 0)) {
             viewer.addStyle(pocket, {stick:{color:'#df8a34', radius:0.17}});
-            viewer.addResLabels(pocket, {fontSize:12, fontColor:'#4b2a0e', backgroundColor:'#ffffff', backgroundOpacity:0.8});
+            if (options.residueLabels !== false) viewer.addResLabels(pocket, {fontSize:12, fontColor:'#4b2a0e', backgroundColor:'#ffffff', backgroundOpacity:0.8});
           }
         }
         for (const entry of options.ligandStyles || []) {

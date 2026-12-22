@@ -29,7 +29,7 @@ Supports the following uncompressed coordinate formats:
 - **Multiple representations**: Switch seamlessly between **Ribbon**, **Stick**, and **Sphere** modes while keeping the current camera view; displays atom count, title, chains, and non-water ligands.
 - **Ribbon & surface styling**: Customize ribbon coloring (secondary structure, by chain, single color, rainbow), thickness, width, and cross-section; toggle a protein surface with adjustable transparency and coloring (blue, secondary structure, white, hydrophobicity).
 - **Per-ligand appearance controls**: Pick a ligand from the canvas or dropdown to configure visibility, representation (stick, ball-and-stick, sphere), coloring (by element, custom carbon, single color), bond radius, and atom size independently for each ligand.
-- **Pocket & camera controls**: Label pocket residues (or residues within 5 Å for standalone structures), rotate/zoom/pan, toggle spin, focus ligand, reset view, customize canvas background, and export PNG (with optional transparent background).
+- **Pocket & camera controls**: Use Ligand and pocket to control residue highlighting and labels separately. Standalone structures highlight neighbors within 5 Å of the ligand. Interaction CSV files also show labels for the specified residues by default. Rotate, zoom, pan, toggle spin, focus ligand, reset view, customize canvas background, and export PNG (with optional transparent background).
 
 ## PDB Editing
 
