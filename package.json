@@ -1,6 +1,6 @@
 {
   "name": "@transo/transo-bio-preview",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "license": "MIT",
   "packageManager": "pnpm@10.33.4",
   "description": "View SMILES from CSV files as 2D molecular structures and explore protein structures in 3D from PDB or mmCIF files.",
@@ -74,7 +74,13 @@
     "@deepseek-ai/cordis-plugin-include": "~1.1.0",
     "@deepseek-ai/dsh-client-test-runtime": "0.2.2-rc.1",
     "@deepseek-ai/dsh-session": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-modules": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-modules": "0.2.2-rc.1",
+    "tsdown": "0.22.2",
+    "rolldown": "1.1.0",
+    "lightningcss": "1.33.0",
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7",
+    "typescript": "6.0.3"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
@@ -99,7 +105,7 @@
     "dev": "pnpm --dir examples run dev",
     "build": "tsdown",
     "bundle": "tsdown",
-    "typecheck": "tsc -b",
+    "typecheck": "node scripts/typecheck.mjs",
     "watch": "tsdown --watch",
     "verify": "node scripts/verify-plugin.mjs"
   }

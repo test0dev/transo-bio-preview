@@ -1,0 +1,57 @@
+diff --git a/lib/types/client/document/contract.d.ts b/lib/types/client/document/contract.d.ts
+index dd276bbf45915137d879e936ab281ace884bc96f..2b9a55f547640aed3bd5b912ae0f71d5bcf22776 100644
+--- a/lib/types/client/document/contract.d.ts
++++ b/lib/types/client/document/contract.d.ts
+@@ -8,6 +8,29 @@ export interface DocumentTextPage {
+     readonly text: string;
+     readonly lines: number;
+ }
++/** One complete-file draft retained by its preview tab. */
++export interface DocumentTextDraft {
++    /** Editor text, including any invalid intermediate edit. */
++    readonly text: string;
++    /** Latest valid text; absent when the complete source bytes are still the last valid content. */
++    readonly validText: string | undefined;
++    /** Whether the draft is valid and awaiting or blocked on persistence. */
++    readonly status: 'invalid' | 'saving' | 'saved' | 'conflict' | 'failed';
++    /** An earlier valid edit may still be writing while the current draft is invalid. */
++    readonly writing: boolean;
++}
++/** An editor bound to this tab's original file and loaded version. */
++export interface DocumentTextEditor {
++    readonly draft: DocumentTextDraft | undefined;
++    /** @param text - complete draft. @param valid - whether the renderer can persist it. */
++    readonly edit: (text: string, valid: boolean) => void;
++    /** @param pending - a renderer-local input is still being edited; keep the current source mounted. */
++    readonly hold: (pending: boolean) => void;
++    /** Retry the latest valid draft at the same version. */
++    readonly retry: () => void;
++    /** Discard the draft and reopen from disk. */
++    readonly discard: () => void;
++}
+ /**
+  * Ordinary file contents, or a request for the selected renderer to load its content.
+  * Byte arrays are transient UI input, never persisted layout or Session data.
+@@ -20,6 +43,7 @@ export type DocumentContent = {
+ } | {
+     readonly kind: 'bytes';
+     readonly data: Uint8Array<ArrayBuffer>;
++    readonly editor?: DocumentTextEditor;
+ } | {
+     readonly kind: 'renderer';
+     /** Changes on reload or implementation replacement; retained contents belong to one revision. */
+diff --git a/lib/types/client/document/registry.d.ts b/lib/types/client/document/registry.d.ts
+index 5cf660d3419ca24536b1343cdfb325d3681841dd..bb5a789b413b639434746901b0209bbc9694eda0 100644
+--- a/lib/types/client/document/registry.d.ts
++++ b/lib/types/client/document/registry.d.ts
+@@ -18,6 +18,10 @@ export interface DocumentPreviewDefinition {
+     readonly title: () => string;
+     /** Content delivery mode supplied by the document owner. */
+     readonly loading: DocumentLoadMode;
++    /** Match complete authorized bytes; only valid for bytes-complete renderers. */
++    readonly matchesContent?: (data: Uint8Array<ArrayBuffer>) => boolean;
++    /** Request an editor for an eligible complete UTF-8 file. */
++    readonly editText?: boolean;
+     /** Whether the implementation consumes the document's wrap preference. */
+     readonly wrap?: boolean;
+     /**

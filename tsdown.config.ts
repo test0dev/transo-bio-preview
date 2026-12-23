@@ -1,8 +1,13 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { esmExternalRequirePlugin } from 'rolldown/plugins'
 import { Rolldown, type UserConfig } from 'tsdown'
-import { clientBundle } from '../../client/tsdown.client.ts'
+import { clientBundle as standaloneClientBundle } from './scripts/standalone-bundle.ts'
+
+const harnessBundlePath = new URL('../../client/tsdown.client.ts', import.meta.url)
+const clientBundle: typeof standaloneClientBundle = existsSync(harnessBundlePath)
+  ? (await import(harnessBundlePath.href)).clientBundle
+  : standaloneClientBundle
 
 const require = createRequire(import.meta.url)
 const raw3d = '\0transo-3dmol-source'

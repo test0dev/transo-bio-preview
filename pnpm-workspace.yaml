@@ -1,0 +1,4 @@
+# Declaration-only compatibility with the Transo document preview service.
+# The editor and content matcher types mirror the Transo Harness fork at 71113abadb.
+patchedDependencies:
+  '@deepseek-ai/dsh-client-ui-sidebar-documentpreview@0.2.2-rc.1': patches/@deepseek-ai__dsh-client-ui-sidebar-documentpreview@0.2.2-rc.1.patch

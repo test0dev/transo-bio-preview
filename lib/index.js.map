@@ -1,0 +1,1 @@
+{"version":3,"file":"index.js","names":[],"sources":["../src/index.ts"],"sourcesContent":["/** Host entry for the client-only bio preview plugin. */\nexport function apply(): void {}\n"],"mappings":";;AACA,SAAgB,QAAc,CAAC"}
